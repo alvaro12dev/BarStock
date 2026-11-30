@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PanelController;
 
-Route::get('/', function () {
-    return 'Bienvenido a BarStock - Sistema de inventario';
-});
+Route::get('/', [PanelController::class, 'index'])->name('panel');
