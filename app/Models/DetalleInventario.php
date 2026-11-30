@@ -1,32 +1,34 @@
 <?php
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class Inventario extends Model
+class DetalleInventario extends Model
 {
-    protected $table = 'inventarios';
+    protected $table = 'detalles_inventario';
 
     protected $fillable = [
-        'nombre',
-        'fecha_inicio',
-        'fecha_cierre',
-        'estado',
+        'inventario_id',
+        'producto_id',
+        'cantidad',
         'observaciones',
     ];
 
     protected function casts(): array
     {
         return [
-            'fecha_inicio' => 'date',
-            'fecha_cierre' => 'date',
+            'cantidad' => 'decimal:3',
         ];
     }
 
-    public function detalles(): HasMany
+    public function inventario(): BelongsTo
     {
-        return $this->hasMany(DetalleInventario::class);
+        return $this->belongsTo(Inventario::class);
+    }
+
+    public function producto(): BelongsTo
+    {
+        return $this->belongsTo(Producto::class);
     }
 }
