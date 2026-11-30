@@ -106,6 +106,15 @@ class ProductoController extends Controller
             'activo' => 'required|boolean',
         ]);
 
+        if (
+            $datosValidados['unidad_medida'] !== $producto->unidad_medida
+            && $producto->detallesInventario()->exists()
+        ) {
+            return back()
+                ->withErrors(['unidad_medida' => 'No se puede cambiar la unidad porque el producto ya tiene registros en inventarios.'])
+                ->withInput();
+        }
+
         $producto->update($datosValidados);
 
         return redirect()->route('productos.index')

@@ -68,6 +68,13 @@
             overflow-x: auto;
         }
 
+        .filtros { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+        .filtros label { display: grid; gap: 6px; color: #475569; font-size: 13px; font-weight: bold; }
+        .filtros select, .filtros input { min-width: 130px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; background: white; color: #334155; }
+        .fila-abierta { background: #f0fdf4; }
+        .fila-cerrada { background: #f8fafc; }
+        .accion { display: inline-block; background: #2563eb; color: white; padding: 8px 12px; border-radius: 5px; text-decoration: none; white-space: nowrap; }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -130,10 +137,11 @@
         <div class="cabecera">
             <div>
                 <h1>Inventarios</h1>
-                <p>Consulta y gestiona los recuentos mensuales de tu bar.</p>
+                <p>Histórico de inventarios, con los recuentos más recientes primero.</p>
             </div>
 
             <div class="botones">
+                <a href="{{ route('inventarios.comparativa') }}" class="boton">Comparar inventarios</a>
                 <a href="{{ route('inventarios.create') }}" class="boton">
                     + Nuevo inventario
                 </a>
@@ -156,7 +164,36 @@
         </div>
         @endif
 
+        @if ($errors->any())
+        <div style="background: #fee2e2; color: #991b1b; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+            {{ $errors->first() }}
+        </div>
+        @endif
+
         <div class="tabla-contenedor">
+
+            <form method="GET" action="{{ route('inventarios.index') }}" class="filtros">
+                <label for="estado">Estado
+                    <select id="estado" name="estado">
+                        <option value="">Todos</option>
+                        <option value="abierto" @selected(old('estado', $filtros['estado'] ?? '') === 'abierto')>Abierto</option>
+                        <option value="cerrado" @selected(old('estado', $filtros['estado'] ?? '') === 'cerrado')>Cerrado</option>
+                    </select>
+                </label>
+                <label for="anio">Año
+                    <input id="anio" type="number" name="anio" min="1000" max="9999" value="{{ old('anio', $filtros['anio'] ?? '') }}" placeholder="Todos">
+                </label>
+                <label for="mes">Mes
+                    <select id="mes" name="mes">
+                        <option value="">Todos</option>
+                        @foreach (range(1, 12) as $mes)
+                        <option value="{{ $mes }}" @selected((int) old('mes', $filtros['mes'] ?? 0) === $mes)>{{ $mes }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <button type="submit" class="boton">Filtrar</button>
+                <a href="{{ route('inventarios.index') }}" class="boton boton-volver">Limpiar</a>
+            </form>
 
             <table>
                 <thead>
@@ -165,20 +202,14 @@
                         <th>Fecha de inicio</th>
                         <th>Fecha de cierre</th>
                         <th>Estado</th>
+                        <th>Productos</th>
                         <th>Acciones</th>
                     </tr>
                 </thead>
 
                 <tbody>
                     @forelse ($inventarios as $inventario)
-                    <td>
-                        <a href="{{ route('inventarios.show', $inventario->id) }}"
-                            style="background:#2563eb; color:white; padding:8px 12px;
-       border-radius:5px; text-decoration:none;">
-                            Ver inventario
-                        </a>
-                    </td>
-                    <tr>
+                    <tr class="{{ $inventario->estado === 'abierto' ? 'fila-abierta' : 'fila-cerrada' }}">
                         <td>{{ $inventario->nombre }}</td>
 
                         <td>
@@ -196,10 +227,12 @@
                             <span class="estado cerrado">Cerrado</span>
                             @endif
                         </td>
+                        <td>{{ $inventario->detalles_count }}</td>
+                        <td><a href="{{ route('inventarios.show', $inventario->id) }}" class="accion">Ver detalle</a></td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="4" class="vacio">
+                        <td colspan="6" class="vacio">
                             Todavía no hay inventarios registrados.
                         </td>
                     </tr>

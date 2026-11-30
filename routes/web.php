@@ -21,7 +21,13 @@ Route::resource('productos', ProductoController::class)
     ->except(['show']);
 
 Route::resource('inventarios', InventarioController::class)
-    ->except(['show']);
+    ->except(['show', 'edit', 'update', 'destroy']);
+
+Route::get('/inventarios/comparativa', [InventarioController::class, 'comparativa'])
+    ->name('inventarios.comparativa');
+
+Route::post('/inventarios/comparativa', [InventarioController::class, 'comparar'])
+    ->name('inventarios.comparar');
 
 Route::get('/inventarios/{inventario}', [InventarioController::class, 'show'])
     ->name('inventarios.show');

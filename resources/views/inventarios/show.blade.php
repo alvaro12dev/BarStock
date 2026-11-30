@@ -257,11 +257,11 @@
 
         {{-- Formulario para guardar cantidades --}}
 
-        <form action="{{ route('inventarios.actualizarCantidades', $inventario->id) }}"
-            method="POST">
-
+        @if ($inventario->estado === 'abierto')
+        <form action="{{ route('inventarios.actualizarCantidades', $inventario->id) }}" method="POST">
             @csrf
             @method('PUT')
+        @endif
 
             <div class="tabla-contenedor">
 
@@ -332,17 +332,18 @@
 
             </div>
 
+        @if ($inventario->estado === 'abierto')
+            @if ($inventario->detalles->isNotEmpty())
+            <div class="acciones">
+                <button type="submit" class="boton">Guardar cantidades</button>
+            </div>
+            @endif
+        </form>
+        @endif
+
             {{-- Botones de acción --}}
 
             <div class="acciones">
-
-                @if ($inventario->estado === 'abierto' && $inventario->detalles->isNotEmpty())
-
-                <button type="submit" class="boton">
-                    Guardar cantidades
-                </button>
-
-                @endif
 
                 @if ($inventario->estado === 'abierto')
                 <form action="{{ route('inventarios.cerrar', $inventario->id) }}"
@@ -371,8 +372,6 @@
                 </a>
 
             </div>
-
-        </form>
 
     </div>
 
