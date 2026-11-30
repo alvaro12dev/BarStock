@@ -141,7 +141,7 @@
             </div>
 
             <div class="botones">
-                <a href="{{ route('inventarios.comparativa') }}" class="boton">Comparar inventarios</a>
+                <a href="{{ route('inventarios.comparativa') }}" class="boton">Comparativas</a>
                 <a href="{{ route('inventarios.create') }}" class="boton">
                     + Nuevo inventario
                 </a>

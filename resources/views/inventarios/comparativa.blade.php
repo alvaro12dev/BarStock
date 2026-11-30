@@ -56,7 +56,7 @@
                 </div>
                 <p class="aviso">La comparativa muestra variaciones de existencias; no calcula consumo real.</p>
                 <div class="acciones">
-                    <button type="submit" class="boton" @disabled($inventarios->count() < 2)>Preparar comparativa</button>
+                    <button type="submit" class="boton" @disabled($inventarios->count() < 2)>Comparar</button>
                     <a href="{{ route('inventarios.index') }}" class="boton secundario">Volver a inventarios</a>
                     <a href="{{ route('panel') }}" class="boton secundario">Volver al panel</a>
                 </div>

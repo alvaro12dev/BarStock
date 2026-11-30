@@ -8,13 +8,13 @@ use App\Models\Distribuidor;
 use App\Models\Inventario;
 use App\Models\Producto;
 use Illuminate\Database\Events\QueryExecuted;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class InventarioHistoricoYComparativaTest extends TestCase
 {
-    use RefreshDatabase;
+    use DatabaseTransactions;
 
     public function test_historico_filtra_por_estado_ano_y_mes_y_muestra_el_conteo(): void
     {
@@ -34,6 +34,7 @@ class InventarioHistoricoYComparativaTest extends TestCase
         ]));
 
         $response->assertOk()
+            ->assertSee('Comparativas')
             ->assertSee('Enero 2025')
             ->assertDontSee('Febrero 2025')
             ->assertDontSee('Febrero 2024')
@@ -84,6 +85,7 @@ class InventarioHistoricoYComparativaTest extends TestCase
 
         $this->get(route('inventarios.comparativa'))
             ->assertOk()
+            ->assertSee('Comparar')
             ->assertSee($primero->nombre)
             ->assertSee($segundo->nombre)
             ->assertDontSee($abierto->nombre);
@@ -92,6 +94,12 @@ class InventarioHistoricoYComparativaTest extends TestCase
             'inventario_1' => $primero->id,
             'inventario_2' => $segundo->id,
         ])->assertOk()
+            ->assertSee('Diferencia absoluta')
+            ->assertSee('Variación porcentual')
+            ->assertSee('Primer inventario: ' . $primero->nombre)
+            ->assertSee('Segundo inventario: ' . $segundo->nombre)
+            ->assertSee($aumenta->distribuidor->nombre)
+            ->assertSee($aumenta->categoria->nombre)
             ->assertViewHas('filas', function ($filas) use (
                 $aumenta,
                 $disminuye,
@@ -154,20 +162,29 @@ class InventarioHistoricoYComparativaTest extends TestCase
                 'inventario_2' => $abierto->id,
             ])->assertRedirect(route('inventarios.comparativa'))
             ->assertSessionHasErrors('inventario_2');
+
+        $this->from(route('inventarios.comparativa'))
+            ->post(route('inventarios.comparar'), [
+                'inventario_1' => $cerrado->id,
+                'inventario_2' => 999999,
+            ])->assertRedirect(route('inventarios.comparativa'))
+            ->assertSessionHasErrors('inventario_2');
     }
 
     public function test_inventario_cerrado_no_permite_edicion_de_cantidades_o_productos(): void
     {
         $inventario = $this->crearInventario(['estado' => 'cerrado', 'fecha_cierre' => '2025-01-31']);
         $producto = $this->crearProducto();
+        $productoNuevo = $this->crearProducto('No añadir al inventario cerrado');
         $detalle = $this->crearDetalle($inventario, $producto, 5);
 
         $this->get(route('inventarios.productos', $inventario->id))
             ->assertRedirect(route('inventarios.show', $inventario->id));
 
         $this->post(route('inventarios.guardarProductos', $inventario->id), [
-            'productos' => [$producto->id],
-        ])->assertRedirect(route('inventarios.show', $inventario->id));
+            'productos' => [$productoNuevo->id],
+        ])->assertRedirect(route('inventarios.show', $inventario->id))
+            ->assertSessionHas('error', 'No puedes modificar un inventario cerrado.');
 
         $this->put(route('inventarios.actualizarCantidades', $inventario->id), [
             'cantidades' => [$detalle->id => 99],
@@ -176,6 +193,10 @@ class InventarioHistoricoYComparativaTest extends TestCase
         $this->assertDatabaseHas('detalles_inventario', [
             'id' => $detalle->id,
             'cantidad' => '5.000',
+        ]);
+        $this->assertDatabaseMissing('detalles_inventario', [
+            'inventario_id' => $inventario->id,
+            'producto_id' => $productoNuevo->id,
         ]);
 
         $this->get(route('inventarios.show', $inventario->id))

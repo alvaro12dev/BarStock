@@ -63,8 +63,8 @@
                             <th>Producto</th>
                             <th>Distribuidor</th>
                             <th>Categoría</th>
-                            <th>{{ $inventario1->nombre }}</th>
-                            <th>{{ $inventario2->nombre }}</th>
+                            <th>Primer inventario: {{ $inventario1->nombre }}</th>
+                            <th>Segundo inventario: {{ $inventario2->nombre }}</th>
                             <th>Diferencia absoluta</th>
                             <th>Variación porcentual</th>
                             <th>Resultado</th>

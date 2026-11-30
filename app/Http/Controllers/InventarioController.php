@@ -7,6 +7,7 @@ use App\Models\Inventario;
 use App\Models\Producto;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
 
 
 class InventarioController extends Controller
@@ -216,16 +217,26 @@ class InventarioController extends Controller
             'productos.*' => 'required|integer|exists:productos,id',
         ]);
 
-        foreach ($datosValidados['productos'] as $productoId) {
-            $inventario->detalles()->firstOrCreate(
-                ['producto_id' => $productoId],
-                ['cantidad' => 0]
-            );
-        }
+        return DB::transaction(function () use ($id, $datosValidados) {
+            $inventario = Inventario::whereKey($id)->lockForUpdate()->firstOrFail();
 
-        return redirect()
-            ->route('inventarios.show', $inventario->id)
-            ->with('success', 'Productos añadidos al inventario correctamente.');
+            if ($inventario->estado === 'cerrado') {
+                return redirect()
+                    ->route('inventarios.show', $inventario->id)
+                    ->with('error', 'No puedes modificar un inventario cerrado.');
+            }
+
+            foreach ($datosValidados['productos'] as $productoId) {
+                $inventario->detalles()->firstOrCreate(
+                    ['producto_id' => $productoId],
+                    ['cantidad' => 0]
+                );
+            }
+
+            return redirect()
+                ->route('inventarios.show', $inventario->id)
+                ->with('success', 'Productos añadidos al inventario correctamente.');
+        });
     }
 
     public function actualizarCantidades(Request $request, string $id)
@@ -243,38 +254,50 @@ class InventarioController extends Controller
             'cantidades.*' => 'required|numeric|min:0|max:9999999.999',
         ]);
 
-        foreach ($datosValidados['cantidades'] as $detalleId => $cantidad) {
-            $detalle = $inventario->detalles()->find($detalleId);
+        return DB::transaction(function () use ($id, $datosValidados) {
+            $inventario = Inventario::whereKey($id)->lockForUpdate()->firstOrFail();
 
-            if ($detalle) {
-                $detalle->update([
-                    'cantidad' => $cantidad,
-                ]);
+            if ($inventario->estado === 'cerrado') {
+                return redirect()
+                    ->route('inventarios.show', $inventario->id)
+                    ->with('error', 'No puedes modificar un inventario cerrado.');
             }
-        }
 
-        return redirect()
-            ->route('inventarios.show', $inventario->id)
-            ->with('success', 'Cantidades actualizadas correctamente.');
+            foreach ($datosValidados['cantidades'] as $detalleId => $cantidad) {
+                $detalle = $inventario->detalles()->find($detalleId);
+
+                if ($detalle) {
+                    $detalle->update([
+                        'cantidad' => $cantidad,
+                    ]);
+                }
+            }
+
+            return redirect()
+                ->route('inventarios.show', $inventario->id)
+                ->with('success', 'Cantidades actualizadas correctamente.');
+        });
     }
 
     public function cerrar(string $id)
     {
-        $inventario = Inventario::findOrFail($id);
+        return DB::transaction(function () use ($id) {
+            $inventario = Inventario::whereKey($id)->lockForUpdate()->firstOrFail();
 
-        if ($inventario->estado === 'cerrado') {
+            if ($inventario->estado === 'cerrado') {
+                return redirect()
+                    ->route('inventarios.show', $inventario->id)
+                    ->with('error', 'Este inventario ya está cerrado.');
+            }
+
+            $inventario->update([
+                'estado' => 'cerrado',
+                'fecha_cierre' => now()->toDateString(),
+            ]);
+
             return redirect()
                 ->route('inventarios.show', $inventario->id)
-                ->with('error', 'Este inventario ya está cerrado.');
-        }
-
-        $inventario->update([
-            'estado' => 'cerrado',
-            'fecha_cierre' => now()->toDateString(),
-        ]);
-
-        return redirect()
-            ->route('inventarios.show', $inventario->id)
-            ->with('success', 'Inventario cerrado correctamente. Ya forma parte del histórico.');
+                ->with('success', 'Inventario cerrado correctamente. Ya forma parte del histórico.');
+        });
     }
 }
