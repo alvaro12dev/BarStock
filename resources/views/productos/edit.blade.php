@@ -212,6 +212,9 @@
                 <a href="{{ route('productos.index') }}" class="boton volver">
                     Cancelar
                 </a>
+
+                <a href="{{ route('panel') }}" class="boton volver">
+                    Volver al panel
             </div>
 
         </form>

@@ -161,6 +161,9 @@
             <a href="{{ route('productos.create') }}" class="boton">
                 + Nuevo producto
             </a>
+            <a href="{{ route('panel') }}" class="boton">
+                Volver al panel
+            </a>
         </div>
 
         @if (session('success'))

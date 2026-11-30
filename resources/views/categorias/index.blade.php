@@ -3,63 +3,243 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Categorías - BarStock</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categorías | BarStock</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+        }
+
+        .contenido {
+            padding: 35px;
+        }
+
+        .cabecera {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .cabecera h1 {
+            font-size: 28px;
+            color: #1e293b;
+        }
+
+        .cabecera p {
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        .boton {
+            background-color: #2563eb;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .tabla-contenedor {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            color: #64748b;
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+
+        .estado {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .activo {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .inactivo {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .vacio {
+            text-align: center;
+            padding: 35px;
+            color: #64748b;
+        }
+
+        .acciones {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .boton-editar,
+        .boton-eliminar {
+            display: inline-block;
+            padding: 7px 12px;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .boton-editar {
+            background-color: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .boton-eliminar {
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .boton-editar:hover {
+            background-color: #bfdbfe;
+        }
+
+        .boton-eliminar:hover {
+            background-color: #fecaca;
+        }
+
+        @media (max-width: 700px) {
+            .contenido {
+                padding: 20px;
+            }
+
+            .cabecera {
+                align-items: flex-start;
+                gap: 20px;
+                flex-direction: column;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-    <h1>Gestión de categorías</h1>
+    <main class="contenido">
 
-    <a href="{{ route('categorias.create') }}">Nueva categoría</a>
-    <a href="{{ route('panel') }}">Volver al panel</a>
+        <div class="cabecera">
+            <div>
+                <h1>Categorías</h1>
+                <p>Organiza los productos de tu bar por categorías.</p>
+            </div>
 
-    @if (session('success'))
-    <p>{{ session('success') }}</p>
-    @endif
+            <a href="{{ route('categorias.create') }}" class="boton">
+                + Nueva categoría
+            </a>
+            <a href="{{ route('panel') }}" class="boton">
+                Volver al panel
+            </a>
+        </div>
 
-    @if (session('error'))
-    <p>{{ session('error') }}</p>
-    @endif
+        @if (session('success'))
+        <div style="background: #dcfce7; color: #166534; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+            {{ session('success') }}
+        </div>
+        @endif
 
-    <table border="1" cellpadding="10">
-        <thead>
-            <tr>
-                <th>Nombre</th>
-                <th>Descripción</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
+        @if (session('error'))
+        <div style="background: #fee2e2; color: #991b1b; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+            {{ session('error') }}
+        </div>
+        @endif
 
-        <tbody>
-            @forelse ($categorias as $categoria)
-            <tr>
-                <td>{{ $categoria->nombre }}</td>
-                <td>{{ $categoria->descripcion ?? '-' }}</td>
-                <td>{{ $categoria->activo ? 'Activo' : 'Inactivo' }}</td>
-                <td>
-                    <a href="{{ route('categorias.edit', $categoria->id) }}">
-                        Editar
-                    </a>
+        <div class="tabla-contenedor">
 
-                    <form action="{{ route('categorias.destroy', $categoria->id) }}"
-                        method="POST"
-                        onsubmit="return confirm('¿Eliminar esta categoría?')">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Descripción</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
 
-                        @csrf
-                        @method('DELETE')
+                <tbody>
+                    @forelse ($categorias as $categoria)
+                    <tr>
+                        <td>{{ $categoria->nombre }}</td>
+                        <td>{{ $categoria->descripcion ?? '—' }}</td>
+                        <td>
+                            @if ($categoria->activo)
+                            <span class="estado activo">Activo</span>
+                            @else
+                            <span class="estado inactivo">Inactivo</span>
+                            @endif
+                        </td>
+                        <td>
+                            <div class="acciones">
 
-                        <button type="submit">Eliminar</button>
-                    </form>
-                </td>
-            </tr>
-            @empty
-            <tr>
-                <td colspan="4">Todavía no hay categorías registradas.</td>
-            </tr>
-            @endforelse
-        </tbody>
-    </table>
+                                <a href="{{ route('categorias.edit', $categoria->id) }}"
+                                    class="boton-editar">
+                                    Editar
+                                </a>
+
+                                <form action="{{ route('categorias.destroy', $categoria->id) }}"
+                                    method="POST">
+
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button type="submit"
+                                        class="boton-eliminar"
+                                        onclick="return confirm('¿Estás seguro de eliminar esta categoría?')">
+                                        Eliminar
+                                    </button>
+
+                                </form>
+
+                            </div>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="4" class="vacio">
+                            Todavía no hay categorías registradas.
+                        </td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+
+        </div>
+
+    </main>
 
 </body>
 
