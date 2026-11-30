@@ -166,9 +166,9 @@
                 <ul>
                     <li><a href="/" class="activo">Panel de control</a></li>
                     <li><a href="#">Inventarios</a></li>
-                    <li><a href="#">Productos</a></li>
-                    <li><a href="#">Categorías</a></li>
-                    <li><a href="#">Distribuidores</a></li>
+                    <li><a href="{{ route('productos.index') }}">Productos</a></li>
+                    <li><a href="{{ route('distribuidores.index') }}">Distribuidores</a></li>
+                    <li><a href="{{ route('categorias.index') }}">Categorías</a></li>
                 </ul>
             </nav>
 

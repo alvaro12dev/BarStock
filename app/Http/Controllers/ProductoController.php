@@ -1,0 +1,131 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Producto;
+use App\Models\Distribuidor;
+use App\Models\Categoria;
+
+class ProductoController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index()
+    {
+        $productos = Producto::with(['distribuidor', 'categoria'])
+            ->orderBy('nombre')
+            ->get();
+
+        return view('productos.index', compact('productos'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        $distribuidores = Distribuidor::where('activo', true)
+            ->orderBy('nombre')
+            ->get();
+
+        $categorias = Categoria::where('activo', true)
+            ->orderBy('nombre')
+            ->get();
+
+        return view('productos.create', compact(
+            'distribuidores',
+            'categorias'
+        ));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        $datosValidados = $request->validate([
+            'nombre' => 'required|string|max:255',
+            'distribuidor_id' => 'required|exists:distribuidores,id',
+            'categoria_id' => 'required|exists:categorias,id',
+            'unidad_medida' => 'required|in:kg,g,L,ml,unidades',
+            'observaciones' => 'nullable|string',
+            'activo' => 'required|boolean',
+        ]);
+
+        Producto::create($datosValidados);
+
+        return redirect()->route('productos.index')
+            ->with('success', 'Producto registrado correctamente.');
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(string $id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(string $id)
+    {
+        $producto = Producto::findOrFail($id);
+
+        $distribuidores = Distribuidor::where('activo', true)
+            ->orderBy('nombre')
+            ->get();
+
+        $categorias = Categoria::where('activo', true)
+            ->orderBy('nombre')
+            ->get();
+
+        return view('productos.edit', compact(
+            'producto',
+            'distribuidores',
+            'categorias'
+        ));
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, string $id)
+    {
+        $producto = Producto::findOrFail($id);
+
+        $datosValidados = $request->validate([
+            'nombre' => 'required|string|max:255',
+            'distribuidor_id' => 'required|exists:distribuidores,id',
+            'categoria_id' => 'required|exists:categorias,id',
+            'unidad_medida' => 'required|in:kg,g,L,ml,unidades',
+            'observaciones' => 'nullable|string',
+            'activo' => 'required|boolean',
+        ]);
+
+        $producto->update($datosValidados);
+
+        return redirect()->route('productos.index')
+            ->with('success', 'Producto actualizado correctamente.');
+    }
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(string $id)
+    {
+        $producto = Producto::findOrFail($id);
+
+        if ($producto->detallesInventario()->exists()) {
+            return redirect()->route('productos.index')
+                ->with('error', 'No se puede eliminar este producto porque tiene registros en inventarios. Puedes desactivarlo.');
+        }
+
+        $producto->delete();
+
+        return redirect()->route('productos.index')
+            ->with('success', 'Producto eliminado correctamente.');
+    }
+}
