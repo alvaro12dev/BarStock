@@ -7,6 +7,7 @@ use App\Models\DetalleInventario;
 use App\Models\Distribuidor;
 use App\Models\Inventario;
 use App\Models\Producto;
+use App\Models\User;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
@@ -15,6 +16,13 @@ use Tests\TestCase;
 class InventarioHistoricoYComparativaTest extends TestCase
 {
     use DatabaseTransactions;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->create());
+    }
 
     public function test_historico_filtra_por_estado_ano_y_mes_y_muestra_el_conteo(): void
     {
@@ -216,6 +224,31 @@ class InventarioHistoricoYComparativaTest extends TestCase
             'id' => $inventario->id,
             'estado' => 'cerrado',
         ]);
+    }
+
+    public function test_inventario_se_crea_se_le_anade_un_producto_y_se_actualiza_la_cantidad(): void
+    {
+        $producto = $this->crearProducto('Flujo de inventario');
+
+        $this->post(route('inventarios.store'), [
+            'nombre' => 'Inventario de flujo',
+            'fecha_inicio' => '2025-03-01',
+            'observaciones' => null,
+        ])->assertRedirect(route('inventarios.index'));
+
+        $inventario = Inventario::where('nombre', 'Inventario de flujo')->firstOrFail();
+        $this->get(route('inventarios.create'))->assertOk();
+        $this->get(route('inventarios.productos', $inventario))->assertOk();
+        $this->post(route('inventarios.guardarProductos', $inventario), [
+            'productos' => [$producto->id],
+        ])->assertRedirect(route('inventarios.show', $inventario));
+
+        $detalle = $inventario->detalles()->where('producto_id', $producto->id)->firstOrFail();
+        $this->put(route('inventarios.actualizarCantidades', $inventario), [
+            'cantidades' => [$detalle->id => 8.5],
+        ])->assertRedirect(route('inventarios.show', $inventario));
+        $this->assertDatabaseHas('detalles_inventario', ['id' => $detalle->id, 'cantidad' => '8.500']);
+        $this->get(route('inventarios.show', $inventario))->assertOk();
     }
 
     public function test_no_se_puede_cambiar_unidad_de_producto_con_historial(): void
