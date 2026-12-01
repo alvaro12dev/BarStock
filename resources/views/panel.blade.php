@@ -164,11 +164,14 @@
 
             <nav>
                 <ul>
-                    <li><a href="/" class="activo">Panel de control</a></li>
-                    <li><a href="{{ route('inventarios.index') }}">Inventarios</a></li>
-                    <li><a href="{{ route('productos.index') }}">Productos</a></li>
-                    <li><a href="{{ route('distribuidores.index') }}">Distribuidores</a></li>
-                    <li><a href="{{ route('categorias.index') }}">Categorías</a></li>
+                    @if (auth()->user()->hasPermission('ver_panel'))<li><a href="{{ route('panel') }}" class="activo">Panel de control</a></li>@endif
+                    @if (auth()->user()->hasPermission('ver_historico'))<li><a href="{{ route('inventarios.index') }}">Inventarios</a></li>
+                    @elseif (auth()->user()->hasPermission('gestionar_inventarios'))<li><a href="{{ route('inventarios.create') }}">Nuevo inventario</a></li>@endif
+                    @if (auth()->user()->hasPermission('gestionar_productos'))<li><a href="{{ route('productos.index') }}">Productos</a></li>@endif
+                    @if (auth()->user()->hasPermission('gestionar_distribuidores'))<li><a href="{{ route('distribuidores.index') }}">Distribuidores</a></li>@endif
+                    @if (auth()->user()->hasPermission('gestionar_categorias'))<li><a href="{{ route('categorias.index') }}">Categorías</a></li>@endif
+                    @if (auth()->user()->hasPermission('ver_comparativas'))<li><a href="{{ route('inventarios.comparativa') }}">Comparativas</a></li>@endif
+                    @if (auth()->user()->isAdmin())<li><a href="{{ route('usuarios.index') }}">Usuarios</a></li>@endif
                 </ul>
             </nav>
 

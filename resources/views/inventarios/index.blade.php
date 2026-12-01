@@ -141,14 +141,14 @@
             </div>
 
             <div class="botones">
-                <a href="{{ route('inventarios.comparativa') }}" class="boton">Comparativas</a>
-                <a href="{{ route('inventarios.create') }}" class="boton">
+                @if (auth()->user()->hasPermission('ver_comparativas'))<a href="{{ route('inventarios.comparativa') }}" class="boton">Comparativas</a>@endif
+                @if (auth()->user()->hasPermission('gestionar_inventarios'))<a href="{{ route('inventarios.create') }}" class="boton">
                     + Nuevo inventario
-                </a>
+                </a>@endif
 
-                <a href="{{ route('panel') }}" class="boton boton-volver">
+                @if (auth()->user()->hasPermission('ver_panel'))<a href="{{ route('panel') }}" class="boton boton-volver">
                     Volver al panel
-                </a>
+                </a>@endif
             </div>
         </div>
 
@@ -228,7 +228,7 @@
                             @endif
                         </td>
                         <td>{{ $inventario->detalles_count }}</td>
-                        <td><a href="{{ route('inventarios.show', $inventario->id) }}" class="accion">Ver detalle</a></td>
+                        <td>@if (auth()->user()->hasPermission('gestionar_inventarios'))<a href="{{ route('inventarios.show', $inventario->id) }}" class="accion">Ver detalle</a>@else<span>Sin permiso de gestión</span>@endif</td>
                     </tr>
                     @empty
                     <tr>

@@ -96,4 +96,34 @@ class ProfileTest extends TestCase
 
         $this->assertNotNull($user->fresh());
     }
+
+    public function test_administrator_cannot_delete_their_own_account_from_profile(): void
+    {
+        $user = User::factory()->create();
+        $user->forceFill(['role' => User::ROLE_ADMIN])->save();
+
+        $this->actingAs($user)
+            ->delete('/profile', ['password' => 'password'])
+            ->assertSessionHasErrorsIn('userDeletion', 'password');
+
+        $this->assertNotNull($user->fresh());
+        $this->assertSame(User::ROLE_ADMIN, $user->fresh()->role);
+    }
+
+    public function test_profile_update_ignores_attempts_to_change_role_or_permissions(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->patch('/profile', [
+                'name' => 'Empleado seguro',
+                'email' => $user->email,
+                'role' => User::ROLE_ADMIN,
+                'permissions' => ['gestionar_usuarios'],
+            ])
+            ->assertRedirect('/profile');
+
+        $this->assertSame(User::ROLE_EMPLOYEE, $user->fresh()->role);
+        $this->assertNull($user->fresh()->permissions);
+    }
 }

@@ -161,9 +161,9 @@
             <a href="{{ route('productos.create') }}" class="boton">
                 + Nuevo producto
             </a>
-            <a href="{{ route('panel') }}" class="boton">
+            @if (auth()->user()->hasPermission('ver_panel'))<a href="{{ route('panel') }}" class="boton">
                 Volver al panel
-            </a>
+            </a>@endif
         </div>
 
         @if (session('success'))

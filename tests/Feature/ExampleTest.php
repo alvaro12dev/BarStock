@@ -24,6 +24,7 @@ class ExampleTest extends TestCase
         foreach ([
             '/productos', '/distribuidores', '/categorias', '/inventarios',
             '/inventarios/comparativa', '/profile',
+            '/usuarios',
         ] as $uri) {
             $this->get($uri)->assertRedirect(route('login'));
         }

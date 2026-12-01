@@ -8,46 +8,68 @@ use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\UsuarioController;
 
 // Todas las rutas de BarStock requieren iniciar sesión
 Route::middleware('auth')->group(function () {
 
-    Route::get('/', [PanelController::class, 'index'])->name('panel');
+    Route::get('/', [PanelController::class, 'index'])
+        ->middleware('permission:ver_panel')
+        ->name('panel');
 
     Route::resource('distribuidores', DistribuidorController::class)
-        ->except(['show']);
+        ->except(['show'])
+        ->middleware('permission:gestionar_distribuidores');
 
     Route::resource('productos', ProductoController::class)
-        ->except(['show']);
+        ->except(['show'])
+        ->middleware('permission:gestionar_productos');
 
     Route::resource('categorias', CategoriaController::class)
-        ->except(['show']);
+        ->except(['show'])
+        ->middleware('permission:gestionar_categorias');
+
+    Route::get('/inventarios', [InventarioController::class, 'index'])
+        ->middleware('permission:ver_historico')
+        ->name('inventarios.index');
 
     Route::resource('inventarios', InventarioController::class)
-        ->except(['show', 'edit', 'update', 'destroy']);
+        ->only(['create', 'store'])
+        ->middleware('permission:gestionar_inventarios');
 
     // Histórico y comparativas
     Route::get('/inventarios/comparativa', [InventarioController::class, 'comparativa'])
+        ->middleware('permission:ver_comparativas')
         ->name('inventarios.comparativa');
 
     Route::post('/inventarios/comparativa', [InventarioController::class, 'comparar'])
+        ->middleware('permission:ver_comparativas')
         ->name('inventarios.comparar');
 
     // Detalle y gestión de inventarios
     Route::get('/inventarios/{inventario}', [InventarioController::class, 'show'])
+        ->middleware('permission:gestionar_inventarios')
         ->name('inventarios.show');
 
     Route::get('/inventarios/{inventario}/productos', [InventarioController::class, 'productos'])
+        ->middleware('permission:gestionar_inventarios')
         ->name('inventarios.productos');
 
     Route::post('/inventarios/{inventario}/productos', [InventarioController::class, 'guardarProductos'])
+        ->middleware('permission:gestionar_inventarios')
         ->name('inventarios.guardarProductos');
 
     Route::put('/inventarios/{inventario}/cantidades', [InventarioController::class, 'actualizarCantidades'])
+        ->middleware('permission:gestionar_inventarios')
         ->name('inventarios.actualizarCantidades');
 
     Route::patch('/inventarios/{inventario}/cerrar', [InventarioController::class, 'cerrar'])
+        ->middleware('permission:gestionar_inventarios')
         ->name('inventarios.cerrar');
+
+    Route::middleware('admin')->group(function () {
+        Route::resource('usuarios', UsuarioController::class)->except(['show']);
+    });
 
     // Perfil
     Route::get('/profile', [ProfileController::class, 'edit'])

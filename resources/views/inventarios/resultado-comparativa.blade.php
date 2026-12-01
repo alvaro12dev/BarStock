@@ -120,8 +120,8 @@
             </div>
             <div class="acciones">
                 <a href="{{ route('inventarios.comparativa') }}" class="boton">Elegir otros inventarios</a>
-                <a href="{{ route('inventarios.index') }}" class="boton secundario">Volver a inventarios</a>
-                <a href="{{ route('panel') }}" class="boton secundario">Volver al panel</a>
+                @if (auth()->user()->hasPermission('ver_historico'))<a href="{{ route('inventarios.index') }}" class="boton secundario">Volver a inventarios</a>@endif
+                @if (auth()->user()->hasPermission('ver_panel'))<a href="{{ route('panel') }}" class="boton secundario">Volver al panel</a>@endif
             </div>
         </section>
     </main>

@@ -133,13 +133,13 @@
                     Guardar inventario
                 </button>
 
-                <a href="{{ route('inventarios.index') }}" class="boton secundario">
+                @if (auth()->user()->hasPermission('ver_historico'))<a href="{{ route('inventarios.index') }}" class="boton secundario">
                     Cancelar
-                </a>
+                </a>@endif
 
-                <a href="{{ route('panel') }}" class="boton secundario">
+                @if (auth()->user()->hasPermission('ver_panel'))<a href="{{ route('panel') }}" class="boton secundario">
                     Volver al panel
-                </a>
+                </a>@endif
             </div>
 
         </form>

@@ -361,15 +361,15 @@
                 </form>
                 @endif
 
-                <a href="{{ route('inventarios.index') }}"
+                @if (auth()->user()->hasPermission('ver_historico'))<a href="{{ route('inventarios.index') }}"
                     class="boton secundario">
                     Volver a inventarios
-                </a>
+                </a>@endif
 
-                <a href="{{ route('panel') }}"
+                @if (auth()->user()->hasPermission('ver_panel'))<a href="{{ route('panel') }}"
                     class="boton secundario">
                     Volver al panel
-                </a>
+                </a>@endif
 
             </div>
 

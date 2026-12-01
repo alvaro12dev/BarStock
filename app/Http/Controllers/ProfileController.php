@@ -48,6 +48,12 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
+        if ($user->isAdmin()) {
+            return Redirect::route('profile.edit')->withErrors([
+                'password' => 'Las cuentas de administrador no se pueden eliminar desde el perfil.',
+            ], 'userDeletion');
+        }
+
         Auth::logout();
 
         $user->delete();

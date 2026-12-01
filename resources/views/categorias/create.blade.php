@@ -156,9 +156,9 @@
                     Cancelar
                 </a>
 
-                <a href="{{ route('panel') }}" class="boton volver">
+                @if (auth()->user()->hasPermission('ver_panel'))<a href="{{ route('panel') }}" class="boton volver">
                     Volver al panel
-                </a>
+                </a>@endif
             </div>
 
         </form>
