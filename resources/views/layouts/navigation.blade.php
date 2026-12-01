@@ -19,14 +19,14 @@
     <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <div class="flex h-full items-center gap-8">
             <a href="{{ $enlaceMarca }}" class="text-xl font-bold tracking-wide text-white">BarStock</a>
-            <div class="hidden h-full items-center gap-5 sm:flex">
+            <div class="hidden h-full items-center gap-5 xl:flex">
                 @if ($usuarioActual->hasPermission('ver_panel'))
                     <x-nav-link :href="route('panel')" :active="request()->routeIs('panel')">Panel</x-nav-link>
                 @endif
                 @if ($usuarioActual->hasPermission('ver_historico'))
-                    <x-nav-link :href="route('inventarios.index')" :active="request()->routeIs('inventarios.*')">Inventarios</x-nav-link>
+                    <x-nav-link :href="route('inventarios.index')" :active="request()->routeIs('inventarios.*') && !request()->routeIs('inventarios.comparativa', 'inventarios.comparar')">Inventarios</x-nav-link>
                 @elseif ($usuarioActual->hasPermission('gestionar_inventarios'))
-                    <x-nav-link :href="route('inventarios.create')" :active="request()->routeIs('inventarios.*')">Inventarios</x-nav-link>
+                    <x-nav-link :href="route('inventarios.create')" :active="request()->routeIs('inventarios.*') && !request()->routeIs('inventarios.comparativa', 'inventarios.comparar')">Inventarios</x-nav-link>
                 @endif
                 @if ($usuarioActual->hasPermission('gestionar_productos'))
                     <x-nav-link :href="route('productos.index')" :active="request()->routeIs('productos.*')">Productos</x-nav-link>
@@ -46,7 +46,7 @@
             </div>
         </div>
 
-        <div class="hidden sm:block">
+        <div class="hidden xl:block">
             <x-dropdown align="right" width="48">
                 <x-slot name="trigger">
                     <button class="inline-flex items-center gap-2 rounded-md bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-400">
@@ -64,7 +64,7 @@
             </x-dropdown>
         </div>
 
-        <button type="button" @click="open = ! open" class="inline-flex items-center justify-center rounded-md p-2 text-blue-100 hover:bg-blue-900 sm:hidden" aria-label="Abrir navegación">
+        <button type="button" @click="open = ! open" class="inline-flex items-center justify-center rounded-md p-2 text-blue-100 hover:bg-blue-900 xl:hidden" aria-label="Abrir navegación">
             <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                 <path :class="{ 'hidden': open, 'inline-flex': !open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                 <path :class="{ 'hidden': !open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -72,13 +72,13 @@
         </button>
     </div>
 
-    <div x-show="open" x-cloak class="border-t border-blue-900 px-4 pb-4 pt-2 sm:hidden">
+    <div x-show="open" x-cloak class="border-t border-blue-900 px-4 pb-4 pt-2 xl:hidden">
         <div class="space-y-1">
             @if ($usuarioActual->hasPermission('ver_panel'))<x-responsive-nav-link :href="route('panel')" :active="request()->routeIs('panel')">Panel</x-responsive-nav-link>@endif
             @if ($usuarioActual->hasPermission('ver_historico'))
-                <x-responsive-nav-link :href="route('inventarios.index')" :active="request()->routeIs('inventarios.*')">Inventarios</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('inventarios.index')" :active="request()->routeIs('inventarios.*') && !request()->routeIs('inventarios.comparativa', 'inventarios.comparar')">Inventarios</x-responsive-nav-link>
             @elseif ($usuarioActual->hasPermission('gestionar_inventarios'))
-                <x-responsive-nav-link :href="route('inventarios.create')" :active="request()->routeIs('inventarios.*')">Inventarios</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('inventarios.create')" :active="request()->routeIs('inventarios.*') && !request()->routeIs('inventarios.comparativa', 'inventarios.comparar')">Inventarios</x-responsive-nav-link>
             @endif
             @if ($usuarioActual->hasPermission('gestionar_productos'))<x-responsive-nav-link :href="route('productos.index')" :active="request()->routeIs('productos.*')">Productos</x-responsive-nav-link>@endif
             @if ($usuarioActual->hasPermission('gestionar_distribuidores'))<x-responsive-nav-link :href="route('distribuidores.index')" :active="request()->routeIs('distribuidores.*')">Distribuidores</x-responsive-nav-link>@endif

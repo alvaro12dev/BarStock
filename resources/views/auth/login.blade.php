@@ -27,19 +27,19 @@
         <!-- Remember Me -->
         <div class="block mt-4">
             <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">Recordarme</span>
+                <input id="remember_me" type="checkbox" class="rounded border-slate-300 text-blue-900 shadow-sm focus:ring-blue-800" name="remember">
+                <span class="ms-2 text-sm text-slate-600">Recordarme</span>
             </label>
         </div>
 
-        <div class="flex items-center justify-end mt-4">
+        <div class="mt-5 flex flex-col-reverse items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             @if (Route::has('password.request'))
                 <a class="underline text-sm text-blue-900 hover:text-blue-700 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-700" href="{{ route('password.request') }}">
                     ¿Has olvidado tu contraseña?
                 </a>
             @endif
 
-            <x-primary-button class="ms-3">
+            <x-primary-button class="sm:ms-3">
                 Iniciar sesión
             </x-primary-button>
         </div>

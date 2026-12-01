@@ -1,48 +1,5 @@
-<!DOCTYPE html>
-<html lang="es">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Comparativa de inventarios | BarStock</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: Arial, sans-serif; background-color: #f4f6f9; color: #333; }
-        .contenido { padding: 35px; }
-        h1 { font-size: 28px; color: #1e293b; margin-bottom: 8px; }
-        .subtitulo { color: #64748b; margin-bottom: 20px; }
-        .tarjeta { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
-        .inventarios { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
-        .inventario { padding: 16px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; }
-        .inventario h2 { color: #1e293b; font-size: 18px; margin-bottom: 8px; }
-        .inventario p { color: #475569; margin-top: 5px; }
-        .nota { margin: 14px 0; padding: 12px; border-radius: 6px; background: #eff6ff; color: #1e40af; }
-        .tabla-contenedor { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; min-width: 1000px; }
-        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e5e7eb; }
-        th { color: #64748b; font-size: 12px; text-transform: uppercase; }
-        .aumento { background: #f0fdf4; }
-        .disminucion { background: #fef2f2; }
-        .sin_cambios { background: #f8fafc; }
-        .incompatible { background: #fff7ed; }
-        .solo_uno { background: #fffbeb; }
-        .estado { display: inline-block; padding: 4px 8px; border-radius: 14px; font-size: 12px; font-weight: bold; }
-        .estado-aumento { color: #166534; background: #dcfce7; }
-        .estado-disminucion { color: #991b1b; background: #fee2e2; }
-        .estado-sin_cambios { color: #475569; background: #e2e8f0; }
-        .estado-incompatible { color: #9a3412; background: #ffedd5; }
-        .estado-solo_uno { color: #92400e; background: #fef3c7; }
-        .solo { display: block; margin-top: 5px; color: #92400e; font-size: 12px; }
-        .vacio { padding: 24px; text-align: center; color: #64748b; }
-        .acciones { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
-        .boton { display: inline-block; background: #2563eb; color: white; padding: 12px 18px; border-radius: 6px; text-decoration: none; font-weight: bold; }
-        .secundario { background: #e2e8f0; color: #334155; }
-        @media (max-width: 650px) { .contenido { padding: 20px; } .inventarios { grid-template-columns: 1fr; } }
-    </style>
-</head>
-
-<body>
-    <main class="contenido">
+<x-app-layout>
+<main class="contenido">
         <h1>Comparativa de inventarios</h1>
         <p class="subtitulo">Variaciones de existencias entre los dos recuentos seleccionados.</p>
         <section class="tarjeta">
@@ -125,6 +82,4 @@
             </div>
         </section>
     </main>
-</body>
-
-</html>
+</x-app-layout>

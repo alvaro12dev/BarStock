@@ -14,9 +14,11 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased">
+    <body class="min-h-screen font-sans antialiased text-slate-800">
         <div class="min-h-screen bg-slate-50">
             @include('layouts.navigation')
+
+            <a href="#main-content" class="sr-only z-50 rounded-md bg-white px-4 py-2 text-blue-900 shadow focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Saltar al contenido</a>
 
             <!-- Page Heading -->
             @isset($header)
@@ -28,9 +30,9 @@
             @endisset
 
             <!-- Page Content -->
-            <main>
+            <div id="main-content" tabindex="-1">
                 {{ $slot }}
-            </main>
+            </div>
         </div>
     </body>
 </html>
