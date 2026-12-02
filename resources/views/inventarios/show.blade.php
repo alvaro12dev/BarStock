@@ -78,6 +78,10 @@
                 + Añadir productos
             </a>
             @endif
+            <div class="mt-3 flex flex-wrap gap-2">
+                <a class="boton secundario" href="{{ route('informes.inventario.excel', $inventario) }}">Exportar Excel</a>
+                <a class="boton secundario" href="{{ route('informes.inventario.pdf', $inventario) }}">Exportar PDF</a>
+            </div>
 
         </div>
 

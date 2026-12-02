@@ -11,6 +11,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\PlantillaInventarioController;
 use App\Http\Controllers\AlertaExistenciasController;
+use App\Http\Controllers\InformeExportController;
 
 // Todas las rutas de BarStock requieren iniciar sesión
 Route::middleware('auth')->group(function () {
@@ -32,6 +33,8 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:gestionar_categorias');
 
     Route::get('/existencias/alertas', [AlertaExistenciasController::class, 'index'])->middleware('permission:ver_alertas_existencias')->name('existencias.alertas');
+    Route::get('/existencias/alertas/exportar/excel', [InformeExportController::class, 'alertasExcel'])->middleware('permission:ver_alertas_existencias')->name('informes.alertas.excel');
+    Route::get('/existencias/alertas/exportar/pdf', [InformeExportController::class, 'alertasPdf'])->middleware('permission:ver_alertas_existencias')->name('informes.alertas.pdf');
     Route::resource('plantillas', PlantillaInventarioController::class)->except(['show'])->middleware('permission:gestionar_plantillas');
     Route::post('/plantillas/{plantilla}/duplicar', [PlantillaInventarioController::class, 'duplicate'])->middleware('permission:gestionar_plantillas')->name('plantillas.duplicar');
 
@@ -52,10 +55,16 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:ver_comparativas')
         ->name('inventarios.comparar');
 
+    Route::get('/inventarios/comparativa/exportar/excel', [InformeExportController::class, 'comparativaExcel'])->middleware('permission:ver_comparativas')->name('informes.comparativa.excel');
+    Route::get('/inventarios/comparativa/exportar/pdf', [InformeExportController::class, 'comparativaPdf'])->middleware('permission:ver_comparativas')->name('informes.comparativa.pdf');
+
     // Detalle y gestión de inventarios
     Route::get('/inventarios/{inventario}', [InventarioController::class, 'show'])
         ->middleware('permission:gestionar_inventarios')
         ->name('inventarios.show');
+
+    Route::get('/inventarios/{inventario}/exportar/excel', [InformeExportController::class, 'inventarioExcel'])->middleware('permission:gestionar_inventarios')->name('informes.inventario.excel');
+    Route::get('/inventarios/{inventario}/exportar/pdf', [InformeExportController::class, 'inventarioPdf'])->middleware('permission:gestionar_inventarios')->name('informes.inventario.pdf');
 
     Route::get('/inventarios/{inventario}/productos', [InventarioController::class, 'productos'])
         ->middleware('permission:gestionar_inventarios')

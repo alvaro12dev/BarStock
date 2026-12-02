@@ -8,6 +8,7 @@ use App\Models\Producto;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
+use App\Services\ReportDataService;
 
 
 class InventarioController extends Controller
@@ -22,7 +23,7 @@ class InventarioController extends Controller
         return view('inventarios.comparativa', compact('inventarios'));
     }
 
-    public function comparar(Request $request)
+    public function comparar(Request $request, ReportDataService $reports)
     {
         $inventariosCerrados = Rule::exists('inventarios', 'id')
             ->where('estado', 'cerrado');
@@ -36,60 +37,9 @@ class InventarioController extends Controller
             'inventario_2.different' => 'Selecciona dos inventarios diferentes.',
         ]);
 
-        $comparativa = Inventario::with([
-            'detalles.producto.distribuidor',
-            'detalles.producto.categoria',
-        ])->whereIn('id', [
-            $datosValidados['inventario_1'],
-            $datosValidados['inventario_2'],
-        ])->get()->keyBy('id');
-
-        $inventario1 = $comparativa->get($datosValidados['inventario_1']);
-        $inventario2 = $comparativa->get($datosValidados['inventario_2']);
-        $detalles1 = $inventario1->detalles->keyBy('producto_id');
-        $detalles2 = $inventario2->detalles->keyBy('producto_id');
-        $idsProductos = $detalles1->keys()->merge($detalles2->keys())->unique();
-
-        $filas = $idsProductos->map(function ($productoId) use ($detalles1, $detalles2) {
-            $detalle1 = $detalles1->get($productoId);
-            $detalle2 = $detalles2->get($productoId);
-            $producto = ($detalle1 ?? $detalle2)->producto;
-            $unidadesCompatibles = !$detalle1 || !$detalle2
-                || $detalle1->producto->unidad_medida === $detalle2->producto->unidad_medida;
-
-            $cantidad1 = $detalle1 ? (float) $detalle1->cantidad : null;
-            $cantidad2 = $detalle2 ? (float) $detalle2->cantidad : null;
-            $variacion = $detalle1 && $detalle2 && $unidadesCompatibles
-                ? $cantidad2 - $cantidad1
-                : null;
-
-            if (!$detalle1 || !$detalle2) {
-                $estado = 'solo_uno';
-                $porcentaje = null;
-            } elseif (!$unidadesCompatibles) {
-                $estado = 'incompatible';
-                $porcentaje = null;
-            } elseif ($variacion > 0) {
-                $estado = 'aumento';
-                $porcentaje = $cantidad1 > 0 ? ($variacion / $cantidad1) * 100 : null;
-            } elseif ($variacion < 0) {
-                $estado = 'disminucion';
-                $porcentaje = $cantidad1 > 0 ? ($variacion / $cantidad1) * 100 : null;
-            } else {
-                $estado = 'sin_cambios';
-                $porcentaje = $cantidad1 > 0 ? 0.0 : ($cantidad2 === 0.0 ? 0.0 : null);
-            }
-
-            return [
-                'producto' => $producto,
-                'cantidad1' => $cantidad1,
-                'cantidad2' => $cantidad2,
-                'variacion' => $variacion,
-                'porcentaje' => $porcentaje,
-                'estado' => $estado,
-                'solo_inventario' => $detalle1 && !$detalle2 ? 1 : (!$detalle1 && $detalle2 ? 2 : null),
-            ];
-        })->sortBy(fn ($fila) => strtolower($fila['producto']->nombre))->values();
+        $inventario1 = Inventario::findOrFail($datosValidados['inventario_1']);
+        $inventario2 = Inventario::findOrFail($datosValidados['inventario_2']);
+        ['inventario1' => $inventario1, 'inventario2' => $inventario2, 'filas' => $filas] = $reports->comparison($inventario1, $inventario2);
 
         return view('inventarios.resultado-comparativa', compact('inventario1', 'inventario2', 'filas'));
     }

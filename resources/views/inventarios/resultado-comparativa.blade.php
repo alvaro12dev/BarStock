@@ -2,6 +2,10 @@
 <main class="contenido">
         <h1>Comparativa de inventarios</h1>
         <p class="subtitulo">Variaciones de existencias entre los dos recuentos seleccionados.</p>
+        <div class="acciones">
+            <a class="boton secundario" href="{{ route('informes.comparativa.excel', ['inventario_1' => $inventario1->id, 'inventario_2' => $inventario2->id]) }}">Exportar Excel</a>
+            <a class="boton secundario" href="{{ route('informes.comparativa.pdf', ['inventario_1' => $inventario1->id, 'inventario_2' => $inventario2->id]) }}">Exportar PDF</a>
+        </div>
         <section class="tarjeta">
             <div class="inventarios">
                 @foreach ([[$inventario1, 'Primer inventario'], [$inventario2, 'Segundo inventario']] as [$inventario, $etiqueta])
