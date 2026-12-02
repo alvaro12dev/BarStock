@@ -10,7 +10,9 @@
         <form action="{{ route('inventarios.guardarProductos', $inventario->id) }}" method="POST">
             @csrf
 
-            @forelse ($productos as $producto)
+            @forelse ($gruposProductos as $nombreDistribuidor => $grupoProductos)
+            <h2 class="mt-6 mb-3 font-semibold">{{ $nombreDistribuidor }}</h2>
+            @foreach ($grupoProductos as $producto)
 
             <label class="producto">
                 <input
@@ -23,8 +25,6 @@
                     <div class="nombre">{{ $producto->nombre }}</div>
 
                     <div class="detalle">
-                        Distribuidor: {{ $producto->distribuidor->nombre }}
-                        |
                         Categoría: {{ $producto->categoria->nombre }}
                         |
                         Unidad: {{ $producto->unidad_medida }}
@@ -37,6 +37,7 @@
                 </span>
                 @endif
             </label>
+            @endforeach
 
             @empty
             <div class="vacio">

@@ -9,6 +9,8 @@ use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UsuarioController;
+use App\Http\Controllers\PlantillaInventarioController;
+use App\Http\Controllers\AlertaExistenciasController;
 
 // Todas las rutas de BarStock requieren iniciar sesión
 Route::middleware('auth')->group(function () {
@@ -28,6 +30,10 @@ Route::middleware('auth')->group(function () {
     Route::resource('categorias', CategoriaController::class)
         ->except(['show'])
         ->middleware('permission:gestionar_categorias');
+
+    Route::get('/existencias/alertas', [AlertaExistenciasController::class, 'index'])->middleware('permission:ver_alertas_existencias')->name('existencias.alertas');
+    Route::resource('plantillas', PlantillaInventarioController::class)->except(['show'])->middleware('permission:gestionar_plantillas');
+    Route::post('/plantillas/{plantilla}/duplicar', [PlantillaInventarioController::class, 'duplicate'])->middleware('permission:gestionar_plantillas')->name('plantillas.duplicar');
 
     Route::get('/inventarios', [InventarioController::class, 'index'])
         ->middleware('permission:ver_historico')
@@ -58,6 +64,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/inventarios/{inventario}/productos', [InventarioController::class, 'guardarProductos'])
         ->middleware('permission:gestionar_inventarios')
         ->name('inventarios.guardarProductos');
+
+    Route::delete('/inventarios/{inventario}/productos/{detalle}', [InventarioController::class, 'quitarProducto'])
+        ->middleware('permission:gestionar_inventarios')
+        ->name('inventarios.quitarProducto');
 
     Route::put('/inventarios/{inventario}/cantidades', [InventarioController::class, 'actualizarCantidades'])
         ->middleware('permission:gestionar_inventarios')

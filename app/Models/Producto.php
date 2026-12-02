@@ -17,6 +17,7 @@ class Producto extends Model
         'unidad_medida',
         'observaciones',
         'activo',
+        'stock_minimo',
     ];
 
     public function distribuidor(): BelongsTo
@@ -32,5 +33,10 @@ class Producto extends Model
     public function detallesInventario(): HasMany
     {
         return $this->hasMany(DetalleInventario::class);
+    }
+
+    public function plantillas(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(PlantillaInventario::class, 'plantilla_inventario_producto');
     }
 }

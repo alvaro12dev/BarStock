@@ -24,6 +24,8 @@ class User extends Authenticatable
         'gestionar_inventarios' => 'Gestionar inventarios',
         'ver_historico' => 'Ver histórico',
         'ver_comparativas' => 'Ver comparativas',
+        'gestionar_plantillas' => 'Gestionar plantillas de inventario',
+        'ver_alertas_existencias' => 'Consultar alertas de existencias',
     ];
 
     /**

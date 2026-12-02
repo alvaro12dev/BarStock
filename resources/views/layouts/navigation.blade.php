@@ -40,6 +40,8 @@
                 @if ($usuarioActual->hasPermission('ver_comparativas'))
                     <x-nav-link :href="route('inventarios.comparativa')" :active="request()->routeIs('inventarios.comparativa')">Comparativas</x-nav-link>
                 @endif
+                @if ($usuarioActual->hasPermission('ver_alertas_existencias'))<x-nav-link :href="route('existencias.alertas')" :active="request()->routeIs('existencias.*')">Alertas de existencias</x-nav-link>@endif
+                @if ($usuarioActual->hasPermission('gestionar_plantillas'))<x-nav-link :href="route('plantillas.index')" :active="request()->routeIs('plantillas.*')">Plantillas</x-nav-link>@endif
                 @if ($usuarioActual->isAdmin())
                     <x-nav-link :href="route('usuarios.index')" :active="request()->routeIs('usuarios.*')">Usuarios</x-nav-link>
                 @endif
@@ -84,6 +86,8 @@
             @if ($usuarioActual->hasPermission('gestionar_distribuidores'))<x-responsive-nav-link :href="route('distribuidores.index')" :active="request()->routeIs('distribuidores.*')">Distribuidores</x-responsive-nav-link>@endif
             @if ($usuarioActual->hasPermission('gestionar_categorias'))<x-responsive-nav-link :href="route('categorias.index')" :active="request()->routeIs('categorias.*')">Categorías</x-responsive-nav-link>@endif
             @if ($usuarioActual->hasPermission('ver_comparativas'))<x-responsive-nav-link :href="route('inventarios.comparativa')" :active="request()->routeIs('inventarios.comparativa')">Comparativas</x-responsive-nav-link>@endif
+            @if ($usuarioActual->hasPermission('ver_alertas_existencias'))<x-responsive-nav-link :href="route('existencias.alertas')" :active="request()->routeIs('existencias.*')">Alertas de existencias</x-responsive-nav-link>@endif
+            @if ($usuarioActual->hasPermission('gestionar_plantillas'))<x-responsive-nav-link :href="route('plantillas.index')" :active="request()->routeIs('plantillas.*')">Plantillas</x-responsive-nav-link>@endif
             @if ($usuarioActual->isAdmin())<x-responsive-nav-link :href="route('usuarios.index')" :active="request()->routeIs('usuarios.*')">Usuarios</x-responsive-nav-link>@endif
         </div>
         <div class="mt-4 border-t border-blue-900 pt-4">

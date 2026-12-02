@@ -74,6 +74,12 @@
             </div>
 
             <div class="grupo">
+                <label for="stock_minimo">Stock mínimo (opcional)</label>
+                <input type="number" id="stock_minimo" name="stock_minimo" min="0" step="0.001" value="{{ old('stock_minimo', $producto->stock_minimo) }}">
+                @error('stock_minimo')<p class="error">{{ $message }}</p>@enderror
+            </div>
+
+            <div class="grupo">
                 <label for="observaciones">Observaciones</label>
                 <textarea id="observaciones" name="observaciones">{{ old('observaciones', $producto->observaciones) }}</textarea>
                 @error('observaciones')

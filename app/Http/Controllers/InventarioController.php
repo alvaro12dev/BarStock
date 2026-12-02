@@ -141,7 +141,7 @@ class InventarioController extends Controller
      */
     public function create()
     {
-        return view('inventarios.create');
+        return view('inventarios.create', ['plantillas' => \App\Models\PlantillaInventario::orderBy('nombre')->get()]);
     }
 
     /**
@@ -153,11 +153,21 @@ class InventarioController extends Controller
             'nombre' => 'required|string|max:255',
             'fecha_inicio' => 'required|date',
             'observaciones' => 'nullable|string',
+            'plantilla_id' => 'nullable|exists:plantillas_inventario,id',
         ]);
 
         $datosValidados['estado'] = 'abierto';
 
-        Inventario::create($datosValidados);
+        $plantillaId = $datosValidados['plantilla_id'] ?? null;
+        unset($datosValidados['plantilla_id']);
+        $inventario = DB::transaction(function () use ($datosValidados, $plantillaId) {
+            $inventario = Inventario::create($datosValidados);
+            if ($plantillaId) {
+                $plantilla = \App\Models\PlantillaInventario::with('productos')->findOrFail($plantillaId);
+                foreach ($plantilla->productos as $producto) $inventario->detalles()->create(['producto_id' => $producto->id, 'cantidad' => 0]);
+            }
+            return $inventario;
+        });
 
         return redirect()
             ->route('inventarios.index')
@@ -169,10 +179,11 @@ class InventarioController extends Controller
      */
     public function show(string $id)
     {
-        $inventario = Inventario::with('detalles.producto.distribuidor')
+        $inventario = Inventario::with('detalles.producto.distribuidor', 'detalles.producto.categoria')
             ->findOrFail($id);
+        $grupos = $inventario->detalles->sortBy(fn ($d) => strtolower($d->producto->distribuidor?->nombre ?? 'Sin distribuidor').'|'.strtolower($d->producto->nombre))->groupBy(fn ($d) => $d->producto->distribuidor?->nombre ?? 'Sin distribuidor');
 
-        return view('inventarios.show', compact('inventario'));
+        return view('inventarios.show', compact('inventario', 'grupos'));
     }
 
     public function productos(string $id)
@@ -187,9 +198,11 @@ class InventarioController extends Controller
 
         $productos = Producto::with('distribuidor', 'categoria')
             ->where('activo', true)
+            ->orderByRaw('CASE WHEN distribuidor_id IS NULL THEN 1 ELSE 0 END')
             ->orderBy('distribuidor_id')
             ->orderBy('nombre')
             ->get();
+        $gruposProductos = $productos->groupBy(fn ($p) => $p->distribuidor?->nombre ?? 'Sin distribuidor');
 
         $productosRegistrados = $inventario->detalles()
             ->pluck('producto_id')
@@ -198,6 +211,7 @@ class InventarioController extends Controller
         return view('inventarios.productos', compact(
             'inventario',
             'productos',
+            'gruposProductos',
             'productosRegistrados'
         ));
     }
@@ -239,6 +253,18 @@ class InventarioController extends Controller
         });
     }
 
+    public function quitarProducto(string $id, string $detalleId)
+    {
+        return DB::transaction(function () use ($id, $detalleId) {
+            $inventario = Inventario::whereKey($id)->lockForUpdate()->firstOrFail();
+            if ($inventario->estado === 'cerrado') {
+                return redirect()->route('inventarios.show', $inventario)->with('error', 'No puedes modificar un inventario cerrado.');
+            }
+            $inventario->detalles()->whereKey($detalleId)->delete();
+            return redirect()->route('inventarios.show', $inventario)->with('success', 'Producto retirado del inventario.');
+        });
+    }
+
     public function actualizarCantidades(Request $request, string $id)
     {
         $inventario = Inventario::findOrFail($id);
@@ -252,6 +278,8 @@ class InventarioController extends Controller
         $datosValidados = $request->validate([
             'cantidades' => 'required|array',
             'cantidades.*' => 'required|numeric|min:0|max:9999999.999',
+            'observaciones' => 'nullable|array',
+            'observaciones.*' => 'nullable|string',
         ]);
 
         return DB::transaction(function () use ($id, $datosValidados) {
@@ -269,6 +297,7 @@ class InventarioController extends Controller
                 if ($detalle) {
                     $detalle->update([
                         'cantidad' => $cantidad,
+                        'observaciones' => $datosValidados['observaciones'][$detalleId] ?? null,
                     ]);
                 }
             }

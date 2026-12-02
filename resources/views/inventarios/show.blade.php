@@ -97,24 +97,25 @@
                         <tr>
                             <th>Producto</th>
                             <th>Distribuidor</th>
-                            <th>Cantidad</th>
+                            <th>Cantidad / observaciones</th>
+                            @if ($inventario->estado === 'abierto')<th>Acción</th>@endif
                         </tr>
                     </thead>
 
                     <tbody>
 
-                        @forelse ($inventario->detalles as $detalle)
+                        @forelse ($grupos as $distribuidorNombre => $detalles)
+                        <tr><th colspan="{{ $inventario->estado === 'abierto' ? 4 : 3 }}" class="bg-slate-100 px-4 py-2 text-left font-semibold">{{ $distribuidorNombre }}</th></tr>
+                        @foreach ($detalles as $detalle)
 
                         <tr>
 
                             <td>
                                 <strong>{{ $detalle->producto->nombre }}</strong>
                             </td>
-
                             <td>
-                                {{ $detalle->producto->distribuidor->nombre }}
+                                {{ $detalle->producto->distribuidor?->nombre ?? 'Sin distribuidor' }}
                             </td>
-
                             <td>
 
                                 @if ($inventario->estado === 'abierto')
@@ -129,22 +130,26 @@
                                     required>
 
                                 {{ $detalle->producto->unidad_medida }}
+                                <textarea class="mt-2 block w-full rounded border-slate-300 text-sm" name="observaciones[{{ $detalle->id }}]" placeholder="Observaciones">{{ old('observaciones.' . $detalle->id, $detalle->observaciones) }}</textarea>
 
                                 @else
 
                                 {{ $detalle->cantidad }}
                                 {{ $detalle->producto->unidad_medida }}
+                                @if($detalle->observaciones)<p class="mt-1 text-sm text-slate-500">{{ $detalle->observaciones }}</p>@endif
 
                                 @endif
 
                             </td>
+                            @if ($inventario->estado === 'abierto')<td><button type="submit" form="quitar-detalle-{{ $detalle->id }}" class="text-sm font-medium text-rose-700 underline">Quitar</button></td>@endif
 
                         </tr>
 
+                        @endforeach
                         @empty
 
                         <tr>
-                            <td colspan="3" class="vacio">
+                            <td colspan="{{ $inventario->estado === 'abierto' ? 4 : 3 }}" class="vacio">
                                 Todavía no hay productos en este inventario.
                                 Pulsa «Añadir productos» para comenzar.
                             </td>
@@ -165,6 +170,12 @@
             </div>
             @endif
         </form>
+        @endif
+
+        @if ($inventario->estado === 'abierto')
+            @foreach ($inventario->detalles as $detalle)
+                <form id="quitar-detalle-{{ $detalle->id }}" action="{{ route('inventarios.quitarProducto', [$inventario, $detalle]) }}" method="POST" onsubmit="return confirm('¿Quitar este producto del inventario abierto?');" class="hidden">@csrf @method('DELETE')</form>
+            @endforeach
         @endif
 
             {{-- Botones de acción --}}

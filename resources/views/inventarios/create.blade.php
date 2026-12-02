@@ -26,6 +26,16 @@
                     @csrf
 
                     <div>
+                        <label for="plantilla_id" class="block text-sm font-medium text-slate-800">Plantilla (opcional)</label>
+                        <p class="mt-1 text-sm text-slate-500">Déjalo vacío para crear un inventario sin productos.</p>
+                        <select id="plantilla_id" name="plantilla_id" class="mt-2 block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-blue-800 focus:ring-blue-800">
+                            <option value="">Inventario vacío</option>
+                            @foreach ($plantillas as $plantilla)<option value="{{ $plantilla->id }}" @selected(old('plantilla_id') == $plantilla->id)>{{ $plantilla->nombre }}</option>@endforeach
+                        </select>
+                        @error('plantilla_id')<p class="mt-2 text-sm text-rose-700">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div>
                         <label for="nombre" class="block text-sm font-medium text-slate-800">Nombre del inventario <span class="text-rose-600" aria-hidden="true">*</span></label>
                         <p id="nombre-ayuda" class="mt-1 text-sm text-slate-500">Usa un nombre que permita reconocer el período o el área.</p>
                         <input

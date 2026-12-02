@@ -48,6 +48,9 @@
                 <x-stat-card label="Inventarios realizados" :value="number_format($totalInventarios, 0, ',', '.')" description="Recuentos guardados en el histórico." icon="clipboard" tone="slate" />
                 <x-stat-card label="Inventarios abiertos" :value="number_format($inventariosAbiertos, 0, ',', '.')" description="Recuentos que todavía admiten cambios." icon="clock" tone="amber" />
                 <x-stat-card label="Último inventario" :value="$ultimoInventario?->fecha_inicio?->format('d/m/Y') ?? '—'" description="Fecha de inicio del recuento más reciente." icon="chart" tone="blue" />
+                <x-stat-card label="Productos sin existencias" :value="number_format($sinExistencias, 0, ',', '.')" description="Sin unidades en el último inventario cerrado." icon="box" tone="amber" />
+                <x-stat-card label="Por debajo del mínimo" :value="number_format($bajoMinimo, 0, ',', '.')" description="Existencias inferiores al stock mínimo." icon="tag" tone="violet" />
+                <x-stat-card label="Pendientes de inventariar" :value="number_format($pendientesInventario, 0, ',', '.')" description="Sin registros en inventarios cerrados." icon="clock" tone="slate" />
             </div>
         </section>
 
@@ -124,6 +127,9 @@
                 <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/50 sm:p-6">
                     <h2 class="font-semibold text-slate-900">Accesos rápidos</h2>
                     <div class="mt-3 divide-y divide-slate-100">
+                        @if (auth()->user()->hasPermission('ver_alertas_existencias'))
+                            <a href="{{ route('existencias.alertas') }}" class="flex items-center justify-between gap-3 py-3 text-sm text-slate-700 hover:text-blue-900"><span>Consultar alertas de existencias</span><x-icon name="arrow" class="h-4 w-4 text-slate-400" /></a>
+                        @endif
                         @if (auth()->user()->hasPermission('gestionar_productos'))
                             <a href="{{ route('productos.create') }}" class="flex items-center justify-between gap-3 py-3 text-sm text-slate-700 hover:text-blue-900"><span class="flex items-center gap-3"><x-icon name="box" class="h-4 w-4 text-slate-400" /> Añadir producto</span><x-icon name="arrow" class="h-4 w-4 text-slate-400" /></a>
                         @endif

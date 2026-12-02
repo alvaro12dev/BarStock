@@ -52,7 +52,9 @@ class ProductoController extends Controller
             'unidad_medida' => 'required|in:kg,g,L,ml,unidades',
             'observaciones' => 'nullable|string',
             'activo' => 'required|boolean',
+            'stock_minimo' => 'nullable|numeric|min:0|max:9999999.999',
         ]);
+        $this->validarStockUnidades($request, $datosValidados['unidad_medida']);
 
         Producto::create($datosValidados);
 
@@ -104,7 +106,9 @@ class ProductoController extends Controller
             'unidad_medida' => 'required|in:kg,g,L,ml,unidades',
             'observaciones' => 'nullable|string',
             'activo' => 'required|boolean',
+            'stock_minimo' => 'nullable|numeric|min:0|max:9999999.999',
         ]);
+        $this->validarStockUnidades($request, $datosValidados['unidad_medida']);
 
         if (
             $datosValidados['unidad_medida'] !== $producto->unidad_medida
@@ -136,5 +140,12 @@ class ProductoController extends Controller
 
         return redirect()->route('productos.index')
             ->with('success', 'Producto eliminado correctamente.');
+    }
+
+    private function validarStockUnidades(Request $request, string $unidad): void
+    {
+        if ($unidad === 'unidades' && $request->filled('stock_minimo') && (float) $request->input('stock_minimo') !== floor((float) $request->input('stock_minimo'))) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['stock_minimo' => 'Para productos por unidades, el stock mínimo debe ser entero.']);
+        }
     }
 }
