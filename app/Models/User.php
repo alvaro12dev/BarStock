@@ -80,9 +80,9 @@ class User extends Authenticatable
 
         $permissions = $this->permissions;
 
-        // Usuarios anteriores a la pantalla de permisos conservan el acceso inicial completo.
+        // Los permisos ausentes no conceden acceso a empleados por defecto.
         if ($permissions === null) {
-            return true;
+            return false;
         }
 
         return ($permissions[$permission] ?? false) === true;

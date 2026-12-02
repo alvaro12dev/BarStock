@@ -124,6 +124,6 @@ class ProfileTest extends TestCase
             ->assertRedirect('/profile');
 
         $this->assertSame(User::ROLE_EMPLOYEE, $user->fresh()->role);
-        $this->assertNull($user->fresh()->permissions);
+        $this->assertSame(array_fill_keys(array_keys(User::PERMISSIONS), true), $user->fresh()->permissions);
     }
 }

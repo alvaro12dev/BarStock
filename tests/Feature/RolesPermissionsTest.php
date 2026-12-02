@@ -12,7 +12,7 @@ class RolesPermissionsTest extends TestCase
 
     public function test_administrador_tiene_todos_los_permisos_y_acceso_a_usuarios(): void
     {
-        $admin = $this->crearUsuario(User::ROLE_ADMIN, []);
+        $admin = $this->crearUsuario(User::ROLE_ADMIN, null);
 
         foreach (array_keys(User::PERMISSIONS) as $permiso) {
             $this->assertTrue($admin->hasPermission($permiso));
@@ -29,9 +29,9 @@ class RolesPermissionsTest extends TestCase
         $this->get(route('usuarios.create'))->assertOk()->assertSee('Permisos del empleado');
     }
 
-    public function test_empleado_con_permisos_iniciales_usa_barstock_pero_no_administra_usuarios(): void
+    public function test_empleado_con_permisos_explicitos_usa_barstock_pero_no_administra_usuarios(): void
     {
-        $empleado = $this->crearUsuario(User::ROLE_EMPLOYEE, null);
+        $empleado = $this->crearUsuario(User::ROLE_EMPLOYEE, array_fill_keys(array_keys(User::PERMISSIONS), true));
 
         $this->actingAs($empleado)
             ->get(route('productos.index'))
@@ -39,6 +39,22 @@ class RolesPermissionsTest extends TestCase
 
         $this->get(route('inventarios.comparativa'))->assertOk();
         $this->get(route('usuarios.index'))->assertForbidden();
+    }
+
+    public function test_empleado_con_permisos_null_no_tiene_permisos_ni_acceso_a_rutas_protegidas(): void
+    {
+        $empleado = $this->crearUsuario(User::ROLE_EMPLOYEE, null);
+
+        foreach (array_keys(User::PERMISSIONS) as $permiso) {
+            $this->assertFalse($empleado->hasPermission($permiso));
+        }
+
+        $this->actingAs($empleado)
+            ->get(route('panel'))
+            ->assertForbidden();
+
+        $this->get(route('productos.index'))->assertForbidden();
+        $this->get(route('inventarios.index'))->assertForbidden();
     }
 
     public function test_permisos_retirados_bloquean_el_acceso_directo_a_las_rutas(): void
@@ -105,6 +121,7 @@ class RolesPermissionsTest extends TestCase
         $empleado = User::where('email', 'empleado-limitado@example.test')->firstOrFail();
         $this->assertTrue($empleado->hasPermission('gestionar_categorias'));
         $this->assertFalse($empleado->hasPermission('gestionar_productos'));
+        $this->assertSame(array_keys(User::PERMISSIONS), array_keys($empleado->permissions));
 
         $this->actingAs($admin)
             ->get(route('usuarios.edit', $empleado))
@@ -114,6 +131,26 @@ class RolesPermissionsTest extends TestCase
         $this->actingAs($empleado);
         $this->get(route('categorias.index'))->assertOk();
         $this->get(route('productos.index'))->assertForbidden();
+    }
+
+    public function test_actualizar_empleado_guarda_mapa_explicito_aunque_no_se_envien_permisos(): void
+    {
+        $admin = $this->crearUsuario(User::ROLE_ADMIN, null);
+        $empleado = $this->crearUsuario(User::ROLE_EMPLOYEE, null);
+
+        $this->actingAs($admin)
+            ->put(route('usuarios.update', $empleado), [
+                'name' => $empleado->name,
+                'email' => $empleado->email,
+                'role' => User::ROLE_EMPLOYEE,
+                'permissions_present' => 1,
+            ])
+            ->assertRedirect(route('usuarios.edit', $empleado));
+
+        $empleadoActualizado = $empleado->fresh();
+        $this->assertIsArray($empleadoActualizado->permissions);
+        $this->assertSame(array_fill_keys(array_keys(User::PERMISSIONS), false), $empleadoActualizado->permissions);
+        $this->assertFalse($empleadoActualizado->hasPermission('gestionar_productos'));
     }
 
     public function test_administrador_puede_cambiar_el_rol_y_eliminar_otro_usuario(): void
