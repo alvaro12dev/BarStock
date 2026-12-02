@@ -48,8 +48,8 @@
                 <x-stat-card label="Inventarios realizados" :value="number_format($totalInventarios, 0, ',', '.')" description="Recuentos guardados en el histórico." icon="clipboard" tone="slate" />
                 <x-stat-card label="Inventarios abiertos" :value="number_format($inventariosAbiertos, 0, ',', '.')" description="Recuentos que todavía admiten cambios." icon="clock" tone="amber" />
                 <x-stat-card label="Último inventario" :value="$ultimoInventario?->fecha_inicio?->format('d/m/Y') ?? '—'" description="Fecha de inicio del recuento más reciente." icon="chart" tone="blue" />
-                <x-stat-card label="Productos sin existencias" :value="number_format($sinExistencias, 0, ',', '.')" description="Sin unidades en el último inventario cerrado." icon="box" tone="amber" />
-                <x-stat-card label="Por debajo del mínimo" :value="number_format($bajoMinimo, 0, ',', '.')" description="Existencias inferiores al stock mínimo." icon="tag" tone="violet" />
+                <x-stat-card label="Productos sin existencias" :value="number_format($sinExistencias, 0, ',', '.')" description="Sin unidades en el último inventario cerrado." icon="box" tone="rose" />
+                <x-stat-card label="Por debajo del mínimo" :value="number_format($bajoMinimo, 0, ',', '.')" description="Existencias inferiores al stock mínimo." icon="tag" tone="rose" />
                 <x-stat-card label="Pendientes de inventariar" :value="number_format($pendientesInventario, 0, ',', '.')" description="Sin registros en inventarios cerrados." icon="clock" tone="slate" />
             </div>
         </section>

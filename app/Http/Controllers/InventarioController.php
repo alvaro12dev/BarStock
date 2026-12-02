@@ -40,8 +40,9 @@ class InventarioController extends Controller
         $inventario1 = Inventario::findOrFail($datosValidados['inventario_1']);
         $inventario2 = Inventario::findOrFail($datosValidados['inventario_2']);
         ['inventario1' => $inventario1, 'inventario2' => $inventario2, 'filas' => $filas] = $reports->comparison($inventario1, $inventario2);
+        $stocks = $reports->currentStocks($filas->pluck('producto.id')->all());
 
-        return view('inventarios.resultado-comparativa', compact('inventario1', 'inventario2', 'filas'));
+        return view('inventarios.resultado-comparativa', compact('inventario1', 'inventario2', 'filas', 'stocks'));
     }
 
     /**
@@ -127,16 +128,17 @@ class InventarioController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(string $id, ReportDataService $reports)
     {
         $inventario = Inventario::with('detalles.producto.distribuidor', 'detalles.producto.categoria')
             ->findOrFail($id);
         $grupos = $inventario->detalles->sortBy(fn ($d) => strtolower($d->producto->distribuidor?->nombre ?? 'Sin distribuidor').'|'.strtolower($d->producto->nombre))->groupBy(fn ($d) => $d->producto->distribuidor?->nombre ?? 'Sin distribuidor');
+        $stocks = $reports->currentStocks($inventario->detalles->pluck('producto_id')->all());
 
-        return view('inventarios.show', compact('inventario', 'grupos'));
+        return view('inventarios.show', compact('inventario', 'grupos', 'stocks'));
     }
 
-    public function productos(string $id)
+    public function productos(string $id, ReportDataService $reports)
     {
         $inventario = Inventario::findOrFail($id);
 
@@ -157,11 +159,13 @@ class InventarioController extends Controller
         $productosRegistrados = $inventario->detalles()
             ->pluck('producto_id')
             ->toArray();
+        $stocks = $reports->currentStocks($productos->modelKeys());
 
         return view('inventarios.productos', compact(
             'inventario',
             'productos',
             'gruposProductos',
+            'stocks',
             'productosRegistrados'
         ));
     }

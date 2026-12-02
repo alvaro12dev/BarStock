@@ -6,19 +6,22 @@ use Illuminate\Http\Request;
 use App\Models\Producto;
 use App\Models\Distribuidor;
 use App\Models\Categoria;
+use App\Services\ReportDataService;
 
 class ProductoController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(ReportDataService $reports)
     {
         $productos = Producto::with(['distribuidor', 'categoria'])
             ->orderBy('nombre')
             ->get();
 
-        return view('productos.index', compact('productos'));
+        $stocks = $reports->currentStocks($productos->modelKeys());
+
+        return view('productos.index', compact('productos', 'stocks'));
     }
 
     /**

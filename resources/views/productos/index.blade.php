@@ -36,6 +36,7 @@
                         <th>Categoría</th>
                         <th>Distribuidor</th>
                         <th>Unidad</th>
+                        <th>Stock confirmado</th>
                         <th>Estado</th>
                         <th>Acciones</th>
                     </tr>
@@ -48,6 +49,7 @@
                         <td>{{ $producto->categoria->nombre }}</td>
                         <td>{{ $producto->distribuidor->nombre }}</td>
                         <td>{{ $producto->unidad_medida }}</td>
+                        <td><x-stock-indicator :cantidad="$stocks->get($producto->id)?->cantidad" :stock-minimo="$producto->stock_minimo" :unidad="$producto->unidad_medida" :pendiente="!$stocks->has($producto->id)" /></td>
                         <td>
                             @if ($producto->activo)
                             <span class="estado activo">Activo</span>
@@ -82,7 +84,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="vacio">
+                        <td colspan="7" class="vacio">
                             Todavía no hay productos registrados.
                         </td>
                     </tr>

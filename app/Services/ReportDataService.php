@@ -48,17 +48,27 @@ class ReportDataService
         return compact('inventario1', 'inventario2', 'filas');
     }
 
+    /** Latest closed count per product; open inventories are deliberately excluded. */
+    public function currentStocks(?array $productIds = null): Collection
+    {
+        if ($productIds === []) return collect();
+
+        return DB::table('detalles_inventario as d')->join('inventarios as i', 'i.id', '=', 'd.inventario_id')
+            ->where('i.estado', 'cerrado')->select('d.producto_id', 'd.cantidad')
+            ->when($productIds !== null, fn ($query) => $query->whereIn('d.producto_id', $productIds))
+            ->whereNotExists(function ($query) {
+                $query->selectRaw('1')->from('detalles_inventario as d2')->join('inventarios as i2', 'i2.id', '=', 'd2.inventario_id')
+                    ->whereColumn('d2.producto_id', 'd.producto_id')->where('i2.estado', 'cerrado')
+                    ->where(fn ($newer) => $newer->whereColumn('i2.fecha_inicio', '>', 'i.fecha_inicio')->orWhere(fn ($tie) => $tie->whereColumn('i2.fecha_inicio', '=', 'i.fecha_inicio')->whereColumn('i2.id', '>', 'i.id')));
+            })->get()->keyBy('producto_id');
+    }
+
     public function alerts(array $filtros = []): Collection
     {
         $productos = Producto::with(['distribuidor', 'categoria'])->where('activo', true)
             ->when($filtros['distribuidor_id'] ?? null, fn ($q, $id) => $q->where('distribuidor_id', $id))
             ->when($filtros['categoria_id'] ?? null, fn ($q, $id) => $q->where('categoria_id', $id))->get();
-        $detalles = DB::table('detalles_inventario as d')->join('inventarios as i', 'i.id', '=', 'd.inventario_id')
-            ->where('i.estado', 'cerrado')->select('d.*', 'i.fecha_inicio')->whereNotExists(function ($q) {
-                $q->selectRaw('1')->from('detalles_inventario as d2')->join('inventarios as i2', 'i2.id', '=', 'd2.inventario_id')
-                    ->whereColumn('d2.producto_id', 'd.producto_id')->where('i2.estado', 'cerrado')
-                    ->where(fn ($newer) => $newer->whereColumn('i2.fecha_inicio', '>', 'i.fecha_inicio')->orWhere(fn ($tie) => $tie->whereColumn('i2.fecha_inicio', '=', 'i.fecha_inicio')->whereColumn('i2.id', '>', 'i.id')));
-            })->get()->keyBy('producto_id');
+        $detalles = $this->currentStocks($productos->modelKeys());
 
         return $productos->map(function ($producto) use ($detalles) {
             $detalle = $detalles->get($producto->id);

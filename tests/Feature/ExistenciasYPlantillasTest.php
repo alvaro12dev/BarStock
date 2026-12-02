@@ -30,7 +30,7 @@ class ExistenciasYPlantillasTest extends TestCase
         $abierto->detalles()->create(['producto_id' => $producto->id, 'cantidad' => 0]);
         $pendiente = $this->producto('Pendiente');
 
-        $this->get(route('existencias.alertas'))->assertOk()->assertSee('Bajo mínimo')->assertSee('Pendiente de control')
+        $this->get(route('existencias.alertas'))->assertOk()->assertSee('Por debajo del mínimo')->assertSee('Pendiente de control')
             ->assertViewHas('alertas', fn ($alertas) => $alertas->count() === 2
                 && $alertas->firstWhere('producto.id', $producto->id)['tipo'] === 'bajo_minimo'
                 && $alertas->firstWhere('producto.id', $pendiente->id)['tipo'] === 'pendiente');

@@ -29,6 +29,7 @@
                         |
                         Unidad: {{ $producto->unidad_medida }}
                     </div>
+                    <div class="mt-2"><span class="mr-1 text-xs text-slate-500">Stock confirmado:</span><x-stock-indicator :cantidad="$stocks->get($producto->id)?->cantidad" :stock-minimo="$producto->stock_minimo" :unidad="$producto->unidad_medida" :pendiente="!$stocks->has($producto->id)" /></div>
                 </div>
 
                 @if (in_array($producto->id, $productosRegistrados))

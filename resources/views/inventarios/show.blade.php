@@ -100,6 +100,7 @@
                     <thead>
                         <tr>
                             <th>Producto</th>
+                            <th>Stock confirmado</th>
                             <th>Distribuidor</th>
                             <th>Cantidad / observaciones</th>
                             @if ($inventario->estado === 'abierto')<th>Acción</th>@endif
@@ -109,7 +110,7 @@
                     <tbody>
 
                         @forelse ($grupos as $distribuidorNombre => $detalles)
-                        <tr><th colspan="{{ $inventario->estado === 'abierto' ? 4 : 3 }}" class="bg-slate-100 px-4 py-2 text-left font-semibold">{{ $distribuidorNombre }}</th></tr>
+                        <tr><th colspan="{{ $inventario->estado === 'abierto' ? 5 : 4 }}" class="bg-slate-100 px-4 py-2 text-left font-semibold">{{ $distribuidorNombre }}</th></tr>
                         @foreach ($detalles as $detalle)
 
                         <tr>
@@ -117,6 +118,7 @@
                             <td>
                                 <strong>{{ $detalle->producto->nombre }}</strong>
                             </td>
+                            <td><x-stock-indicator :cantidad="$stocks->get($detalle->producto_id)?->cantidad" :stock-minimo="$detalle->producto->stock_minimo" :unidad="$detalle->producto->unidad_medida" :pendiente="!$stocks->has($detalle->producto_id)" /></td>
                             <td>
                                 {{ $detalle->producto->distribuidor?->nombre ?? 'Sin distribuidor' }}
                             </td>
@@ -153,7 +155,7 @@
                         @empty
 
                         <tr>
-                            <td colspan="{{ $inventario->estado === 'abierto' ? 4 : 3 }}" class="vacio">
+                            <td colspan="{{ $inventario->estado === 'abierto' ? 5 : 4 }}" class="vacio">
                                 Todavía no hay productos en este inventario.
                                 Pulsa «Añadir productos» para comenzar.
                             </td>

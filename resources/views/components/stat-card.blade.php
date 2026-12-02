@@ -5,6 +5,7 @@
         'blue' => 'bg-blue-50 text-blue-900 ring-blue-100',
         'emerald' => 'bg-emerald-50 text-emerald-800 ring-emerald-100',
         'amber' => 'bg-amber-50 text-amber-800 ring-amber-100',
+        'rose' => 'bg-rose-50 text-rose-800 ring-rose-100',
         'violet' => 'bg-violet-50 text-violet-800 ring-violet-100',
         'slate' => 'bg-slate-100 text-slate-700 ring-slate-200',
     ];

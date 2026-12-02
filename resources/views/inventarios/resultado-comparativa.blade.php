@@ -36,6 +36,8 @@
                         @php($producto = $fila['producto'])
                         <tr class="{{ $fila['estado'] }}">
                             <td>{{ $producto->nombre }} <small>({{ $producto->unidad_medida }})</small>
+                                <span class="mt-1 block text-xs font-normal text-slate-500">Stock actual confirmado</span>
+                                <x-stock-indicator :cantidad="$stocks->get($producto->id)?->cantidad" :stock-minimo="$producto->stock_minimo" :unidad="$producto->unidad_medida" :pendiente="!$stocks->has($producto->id)" />
                                 @if ($fila['solo_inventario'])
                                 <span class="solo">Solo aparece en {{ $fila['solo_inventario'] === 1 ? 'el primer' : 'el segundo' }} inventario</span>
                                 @endif
