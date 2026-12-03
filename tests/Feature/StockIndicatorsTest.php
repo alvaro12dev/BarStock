@@ -8,6 +8,7 @@ use App\Models\Inventario;
 use App\Models\PlantillaInventario;
 use App\Models\Producto;
 use App\Models\User;
+use App\Services\ReportDataService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
@@ -75,6 +76,55 @@ class StockIndicatorsTest extends TestCase
         $this->get(route('inventarios.productos', $open))->assertOk()->assertSee('Stock confirmado')->assertSee('Por debajo del mínimo');
         $this->get(route('productos.index'))->assertOk()->assertSee('Solo recuento abierto')->assertSee('Pendiente de control');
         $this->get(route('plantillas.edit', $plantilla))->assertOk()->assertSee('Por debajo del mínimo');
+    }
+
+    public function test_panel_alertas_e_informes_comparten_el_ultimo_stock_cerrado(): void
+    {
+        $productoEmpate = $this->producto('Empate por ID', 5);
+        $productoCero = $this->producto('Stock cero', 5);
+        $productoPendiente = $this->producto('Solo abierto', 3);
+        $productoSinMinimo = $this->producto('Sin mínimo', null);
+        $productoEnMinimo = $this->producto('En mínimo', 5);
+
+        $anterior = $this->inventario('2026-01-01', 'cerrado');
+        $empateMenorId = $this->inventario('2026-02-01', 'cerrado');
+        $empateMayorId = $this->inventario('2026-02-01', 'cerrado');
+        $abiertoPosterior = $this->inventario('2026-03-01', 'abierto');
+        $cierre = $this->inventario('2026-02-15', 'cerrado');
+
+        $anterior->detalles()->create(['producto_id' => $productoEmpate->id, 'cantidad' => 2]);
+        $empateMenorId->detalles()->create(['producto_id' => $productoEmpate->id, 'cantidad' => 6]);
+        $empateMayorId->detalles()->create(['producto_id' => $productoEmpate->id, 'cantidad' => 4]);
+        $abiertoPosterior->detalles()->create(['producto_id' => $productoEmpate->id, 'cantidad' => 0]);
+        $cierre->detalles()->create(['producto_id' => $productoCero->id, 'cantidad' => 0]);
+        $abiertoPosterior->detalles()->create(['producto_id' => $productoPendiente->id, 'cantidad' => 2]);
+        $cierre->detalles()->create(['producto_id' => $productoSinMinimo->id, 'cantidad' => 6]);
+        $cierre->detalles()->create(['producto_id' => $productoEnMinimo->id, 'cantidad' => 5]);
+
+        $this->get(route('panel'))->assertOk()
+            ->assertViewHas('productosActivos', 5)
+            ->assertViewHas('sinExistencias', 1)
+            ->assertViewHas('bajoMinimo', 1)
+            ->assertViewHas('pendientesInventario', 1);
+
+        $this->get(route('existencias.alertas'))->assertOk()
+            ->assertViewHas('alertas', function ($alertas) use ($productoEmpate, $productoCero, $productoPendiente) {
+                return $alertas->count() === 3
+                    && $alertas->firstWhere('producto.id', $productoEmpate->id)['cantidad'] == 4
+                    && $alertas->firstWhere('producto.id', $productoEmpate->id)['tipo'] === 'bajo_minimo'
+                    && $alertas->firstWhere('producto.id', $productoCero->id)['tipo'] === 'sin_existencias'
+                    && $alertas->firstWhere('producto.id', $productoPendiente->id)['tipo'] === 'pendiente';
+            });
+
+        $stocks = app(ReportDataService::class)->currentStocks([
+            $productoEmpate->id,
+            $productoCero->id,
+            $productoPendiente->id,
+        ]);
+        $this->assertSame(4.0, (float) $stocks->get($productoEmpate->id)->cantidad);
+        $this->assertNull($stocks->get($productoPendiente->id));
+
+        $this->get(route('informes.alertas.pdf'))->assertOk();
     }
 
     private function producto(string $nombre, ?float $minimo): Producto

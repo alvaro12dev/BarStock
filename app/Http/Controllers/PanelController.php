@@ -2,22 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Producto;
 use App\Models\Distribuidor;
 use App\Models\Inventario;
 use App\Models\Categoria;
-use Illuminate\Support\Facades\DB;
+use App\Services\ReportDataService;
 
 class PanelController extends Controller
 {
-    public function index()
+    public function index(ReportDataService $reports)
     {
-        $existenciasResumen = DB::table('productos as p')->where('p.activo', true)->selectRaw('COUNT(*) AS productos_activos')
-            ->selectRaw("SUM(CASE WHEN (SELECT d.cantidad FROM detalles_inventario d JOIN inventarios i ON i.id=d.inventario_id WHERE d.producto_id=p.id AND i.estado='cerrado' ORDER BY i.fecha_inicio DESC, i.id DESC LIMIT 1) = 0 THEN 1 ELSE 0 END) AS sin_existencias")
-            ->selectRaw("SUM(CASE WHEN p.stock_minimo IS NOT NULL AND (SELECT d.cantidad FROM detalles_inventario d JOIN inventarios i ON i.id=d.inventario_id WHERE d.producto_id=p.id AND i.estado='cerrado' ORDER BY i.fecha_inicio DESC, i.id DESC LIMIT 1) > 0 AND (SELECT d.cantidad FROM detalles_inventario d JOIN inventarios i ON i.id=d.inventario_id WHERE d.producto_id=p.id AND i.estado='cerrado' ORDER BY i.fecha_inicio DESC, i.id DESC LIMIT 1) < p.stock_minimo THEN 1 ELSE 0 END) AS bajo_minimo")
-            ->selectRaw("SUM(CASE WHEN NOT EXISTS (SELECT 1 FROM detalles_inventario d JOIN inventarios i ON i.id=d.inventario_id WHERE d.producto_id=p.id AND i.estado='cerrado') THEN 1 ELSE 0 END) AS pendientes_inventario")
-            ->first();
-        $productosActivos = (int) $existenciasResumen->productos_activos;
+        $existenciasResumen = $reports->stockSummary();
+        $productosActivos = $existenciasResumen['productos_activos'];
         $distribuidoresActivos = Distribuidor::where('activo', true)->count();
         $totalCategorias = Categoria::count();
 
@@ -34,9 +29,9 @@ class PanelController extends Controller
             ->limit(5)
             ->get();
 
-        $sinExistencias = (int) $existenciasResumen->sin_existencias;
-        $bajoMinimo = (int) $existenciasResumen->bajo_minimo;
-        $pendientesInventario = (int) $existenciasResumen->pendientes_inventario;
+        $sinExistencias = $existenciasResumen['sin_existencias'];
+        $bajoMinimo = $existenciasResumen['bajo_minimo'];
+        $pendientesInventario = $existenciasResumen['pendientes_inventario'];
 
         return view('panel', [
             'productosActivos' => $productosActivos,

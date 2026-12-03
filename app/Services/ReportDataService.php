@@ -53,14 +53,27 @@ class ReportDataService
     {
         if ($productIds === []) return collect();
 
-        return DB::table('detalles_inventario as d')->join('inventarios as i', 'i.id', '=', 'd.inventario_id')
-            ->where('i.estado', 'cerrado')->select('d.producto_id', 'd.cantidad')
-            ->when($productIds !== null, fn ($query) => $query->whereIn('d.producto_id', $productIds))
-            ->whereNotExists(function ($query) {
-                $query->selectRaw('1')->from('detalles_inventario as d2')->join('inventarios as i2', 'i2.id', '=', 'd2.inventario_id')
-                    ->whereColumn('d2.producto_id', 'd.producto_id')->where('i2.estado', 'cerrado')
-                    ->where(fn ($newer) => $newer->whereColumn('i2.fecha_inicio', '>', 'i.fecha_inicio')->orWhere(fn ($tie) => $tie->whereColumn('i2.fecha_inicio', '=', 'i.fecha_inicio')->whereColumn('i2.id', '>', 'i.id')));
-            })->get()->keyBy('producto_id');
+        return $this->latestClosedStocksQuery($productIds)->get()->keyBy('producto_id');
+    }
+
+    /** Counts active products by their latest confirmed stock state for the dashboard. */
+    public function stockSummary(): array
+    {
+        $summary = DB::table('productos as p')
+            ->leftJoinSub($this->latestClosedStocksQuery(), 'stock_actual', 'stock_actual.producto_id', '=', 'p.id')
+            ->where('p.activo', true)
+            ->selectRaw('COUNT(p.id) AS productos_activos')
+            ->selectRaw('SUM(CASE WHEN stock_actual.producto_id IS NOT NULL AND stock_actual.cantidad = 0 THEN 1 ELSE 0 END) AS sin_existencias')
+            ->selectRaw('SUM(CASE WHEN p.stock_minimo IS NOT NULL AND stock_actual.cantidad > 0 AND stock_actual.cantidad < p.stock_minimo THEN 1 ELSE 0 END) AS bajo_minimo')
+            ->selectRaw('SUM(CASE WHEN stock_actual.producto_id IS NULL THEN 1 ELSE 0 END) AS pendientes_inventario')
+            ->first();
+
+        return [
+            'productos_activos' => (int) ($summary->productos_activos ?? 0),
+            'sin_existencias' => (int) ($summary->sin_existencias ?? 0),
+            'bajo_minimo' => (int) ($summary->bajo_minimo ?? 0),
+            'pendientes_inventario' => (int) ($summary->pendientes_inventario ?? 0),
+        ];
     }
 
     public function alerts(array $filtros = []): Collection
@@ -76,5 +89,26 @@ class ReportDataService
                 ($producto->stock_minimo !== null && (float) $detalle->cantidad < (float) $producto->stock_minimo ? 'bajo_minimo' : null));
             return $tipo ? ['producto' => $producto, 'cantidad' => $detalle?->cantidad, 'tipo' => $tipo] : null;
         })->filter()->when($filtros['tipo'] ?? null, fn ($items, $tipo) => $items->where('tipo', $tipo))->values();
+    }
+
+    private function latestClosedStocksQuery(?array $productIds = null)
+    {
+        return DB::table('detalles_inventario as d')
+            ->join('inventarios as i', 'i.id', '=', 'd.inventario_id')
+            ->where('i.estado', 'cerrado')
+            ->select('d.producto_id', 'd.cantidad')
+            ->when($productIds !== null, fn ($query) => $query->whereIn('d.producto_id', $productIds))
+            ->whereNotExists(function ($query) {
+                $query->selectRaw('1')
+                    ->from('detalles_inventario as d2')
+                    ->join('inventarios as i2', 'i2.id', '=', 'd2.inventario_id')
+                    ->whereColumn('d2.producto_id', 'd.producto_id')
+                    ->where('i2.estado', 'cerrado')
+                    ->where(fn ($newer) => $newer
+                        ->whereColumn('i2.fecha_inicio', '>', 'i.fecha_inicio')
+                        ->orWhere(fn ($tie) => $tie
+                            ->whereColumn('i2.fecha_inicio', '=', 'i.fecha_inicio')
+                            ->whereColumn('i2.id', '>', 'i.id')));
+            });
     }
 }
