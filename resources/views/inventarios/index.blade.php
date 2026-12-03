@@ -107,6 +107,8 @@
                 </tbody>
             </table>
 
+            <x-pagination-summary :paginator="$inventarios" />
+
         </div>
 
     </main>

@@ -92,6 +92,8 @@
                 </tbody>
             </table>
 
+            <x-pagination-summary :paginator="$productos" />
+
         </div>
 
     </main>

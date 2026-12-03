@@ -83,7 +83,8 @@ class InventarioController extends Controller
         $inventarios = $consulta
             ->orderByDesc('fecha_inicio')
             ->orderByDesc('id')
-            ->get();
+            ->paginate(15)
+            ->withQueryString();
 
         return view('inventarios.index', compact('inventarios', 'filtros'));
     }

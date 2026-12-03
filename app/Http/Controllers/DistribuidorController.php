@@ -12,7 +12,7 @@ class DistribuidorController extends Controller
      */
     public function index()
     {
-        $distribuidores = Distribuidor::all();
+        $distribuidores = Distribuidor::orderBy('nombre')->paginate(15)->withQueryString();
 
         return view('distribuidores.index', compact('distribuidores'));
     }

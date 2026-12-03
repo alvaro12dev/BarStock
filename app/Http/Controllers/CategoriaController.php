@@ -10,7 +10,7 @@ class CategoriaController extends Controller
 
     public function index()
     {
-        $categorias = Categoria::orderBy('nombre')->get();
+        $categorias = Categoria::orderBy('nombre')->paginate(15)->withQueryString();
 
         return view('categorias.index', compact('categorias'));
     }

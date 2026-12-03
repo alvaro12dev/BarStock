@@ -86,6 +86,8 @@
                 </tbody>
             </table>
 
+            <x-pagination-summary :paginator="$categorias" />
+
         </div>
 
     </main>

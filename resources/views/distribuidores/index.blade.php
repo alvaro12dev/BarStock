@@ -85,6 +85,8 @@
                 </tbody>
             </table>
 
+            <x-pagination-summary :paginator="$distribuidores" />
+
         </div>
 
     </main>

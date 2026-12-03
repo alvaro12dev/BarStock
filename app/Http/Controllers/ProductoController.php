@@ -21,7 +21,8 @@ class ProductoController extends Controller
     {
         $productos = Producto::with(['distribuidor', 'categoria'])
             ->orderBy('nombre')
-            ->get();
+            ->paginate(15)
+            ->withQueryString();
 
         $stocks = $reports->currentStocks($productos->modelKeys());
 
