@@ -7,6 +7,10 @@ use App\Models\Producto;
 use App\Models\Distribuidor;
 use App\Models\Categoria;
 use App\Services\ReportDataService;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class ProductoController extends Controller
 {
@@ -50,16 +54,24 @@ class ProductoController extends Controller
     {
         $datosValidados = $request->validate([
             'nombre' => 'required|string|max:255',
-            'distribuidor_id' => 'required|exists:distribuidores,id',
+            'distribuidor_id' => ['required', 'exists:distribuidores,id'],
             'categoria_id' => 'required|exists:categorias,id',
             'unidad_medida' => 'required|in:kg,g,L,ml,unidades',
             'observaciones' => 'nullable|string',
             'activo' => 'required|boolean',
             'stock_minimo' => 'nullable|numeric|min:0|max:9999999.999',
+        ], [
+            'nombre.unique' => 'Ya existe un producto con ese nombre para este distribuidor.',
         ]);
+        $this->validarNombreUnico($request, $datosValidados['distribuidor_id']);
         $this->validarStockUnidades($request, $datosValidados['unidad_medida']);
 
-        Producto::create($datosValidados);
+        try {
+            Producto::create($datosValidados);
+        } catch (QueryException $exception) {
+            $this->lanzarSiNombreDuplicado($exception);
+            throw $exception;
+        }
 
         return redirect()->route('productos.index')
             ->with('success', 'Producto registrado correctamente.');
@@ -104,13 +116,16 @@ class ProductoController extends Controller
 
         $datosValidados = $request->validate([
             'nombre' => 'required|string|max:255',
-            'distribuidor_id' => 'required|exists:distribuidores,id',
+            'distribuidor_id' => ['required', 'exists:distribuidores,id'],
             'categoria_id' => 'required|exists:categorias,id',
             'unidad_medida' => 'required|in:kg,g,L,ml,unidades',
             'observaciones' => 'nullable|string',
             'activo' => 'required|boolean',
             'stock_minimo' => 'nullable|numeric|min:0|max:9999999.999',
+        ], [
+            'nombre.unique' => 'Ya existe un producto con ese nombre para este distribuidor.',
         ]);
+        $this->validarNombreUnico($request, $datosValidados['distribuidor_id'], $producto);
         $this->validarStockUnidades($request, $datosValidados['unidad_medida']);
 
         if (
@@ -122,7 +137,12 @@ class ProductoController extends Controller
                 ->withInput();
         }
 
-        $producto->update($datosValidados);
+        try {
+            $producto->update($datosValidados);
+        } catch (QueryException $exception) {
+            $this->lanzarSiNombreDuplicado($exception);
+            throw $exception;
+        }
 
         return redirect()->route('productos.index')
             ->with('success', 'Producto actualizado correctamente.');
@@ -149,6 +169,36 @@ class ProductoController extends Controller
     {
         if ($unidad === 'unidades' && $request->filled('stock_minimo') && (float) $request->input('stock_minimo') !== floor((float) $request->input('stock_minimo'))) {
             throw \Illuminate\Validation\ValidationException::withMessages(['stock_minimo' => 'Para productos por unidades, el stock mínimo debe ser entero.']);
+        }
+    }
+
+    private function validarNombreUnico(Request $request, int|string $distribuidorId, ?Producto $producto = null): void
+    {
+        $regla = Rule::unique('productos', 'nombre')
+            ->where(fn ($consulta) => $consulta->where('distribuidor_id', $distribuidorId));
+
+        if ($producto) {
+            $regla->ignore($producto->id);
+        }
+
+        Validator::make($request->only('nombre'), [
+            'nombre' => [$regla],
+        ], [
+            'nombre.unique' => 'Ya existe un producto con ese nombre para este distribuidor.',
+        ])->validate();
+    }
+
+    private function lanzarSiNombreDuplicado(QueryException $exception): void
+    {
+        $codigo = (string) ($exception->errorInfo[1] ?? '');
+        $mensaje = strtolower($exception->getMessage());
+        $esClaveDuplicada = $codigo === '1062'
+            || str_contains($mensaje, 'unique constraint failed');
+
+        if ($esClaveDuplicada && str_contains($mensaje, 'productos')) {
+            throw ValidationException::withMessages([
+                'nombre' => 'Ya existe un producto con ese nombre para este distribuidor.',
+            ]);
         }
     }
 }

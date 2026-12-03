@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Inventario;
 use App\Models\Producto;
+use App\Models\DetalleInventario;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
@@ -229,12 +230,44 @@ class InventarioController extends Controller
                 ->with('error', 'No puedes modificar un inventario cerrado.');
         }
 
-        $datosValidados = $request->validate([
+        $validador = Validator::make($request->all(), [
             'cantidades' => 'required|array',
             'cantidades.*' => 'required|numeric|min:0|max:9999999.999',
             'observaciones' => 'nullable|array',
             'observaciones.*' => 'nullable|string',
+        ], [
+            'cantidades.*.numeric' => 'La cantidad debe ser un número válido.',
+            'cantidades.*.min' => 'La cantidad no puede ser negativa.',
+            'cantidades.*.max' => 'La cantidad no puede superar 9999999.999.',
+            'cantidades.*.required' => 'La cantidad es obligatoria.',
         ]);
+
+        $validador->after(function ($validador) use ($request, $id) {
+            $cantidades = $request->input('cantidades', []);
+            if (!is_array($cantidades) || $validador->errors()->isNotEmpty()) {
+                return;
+            }
+
+            $productosPorDetalle = DetalleInventario::query()
+                ->with('producto:id,unidad_medida')
+                ->where('inventario_id', $id)
+                ->whereIn('id', array_keys($cantidades))
+                ->get()
+                ->keyBy('id');
+
+            foreach ($cantidades as $detalleId => $cantidad) {
+                $detalle = $productosPorDetalle->get($detalleId);
+                if ($detalle?->producto?->unidad_medida === 'unidades'
+                    && filter_var((string) $cantidad, FILTER_VALIDATE_INT) === false) {
+                    $validador->errors()->add(
+                        "cantidades.{$detalleId}",
+                        'La cantidad debe ser un número entero para productos medidos en unidades.'
+                    );
+                }
+            }
+        });
+
+        $datosValidados = $validador->validate();
 
         return DB::transaction(function () use ($id, $datosValidados) {
             $inventario = Inventario::whereKey($id)->lockForUpdate()->firstOrFail();
